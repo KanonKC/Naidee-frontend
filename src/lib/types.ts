@@ -4,6 +4,8 @@ export interface Venue {
     address_text: string | null;
     lat: number | null;
     lng: number | null;
+    /** Sticker filename in public/venue-icons/ (e.g. "river-city.png"). null = default pin. */
+    marker_icon: string | null;
 }
 
 export interface EventSummary {

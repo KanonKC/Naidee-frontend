@@ -7,7 +7,13 @@ import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { LocateIcon, Loader2Icon } from "lucide-react";
 import { EventSummary } from "@/lib/types";
-import { createPinIcon, createClusterIcon, createUserLocationIcon } from "@/components/naidee/map-pin-icon";
+import {
+    createPinIcon,
+    createClusterIcon,
+    createUserLocationIcon,
+    createVenueIcon,
+    venueIconUrl
+} from "@/components/naidee/map-pin-icon";
 import { primaryCategory } from "@/lib/categories";
 import type { LatLng } from "@/lib/geo";
 
@@ -18,6 +24,8 @@ interface VenueGroup {
     name: string;
     lat: number;
     lng: number;
+    /** Resolved sticker URL, or null to use the default pin / cluster icon. */
+    markerIconUrl: string | null;
     category: string | null;
     categories: string[];
     events: EventSummary[];
@@ -39,6 +47,7 @@ function groupByVenue(events: EventSummary[]): VenueGroup[] {
                 name: venue.name,
                 lat: venue.lat,
                 lng: venue.lng,
+                markerIconUrl: venueIconUrl(venue.marker_icon),
                 category,
                 categories: category ? [category] : [],
                 events: [event]
@@ -224,8 +233,9 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
             />
             {venueGroups.map((group) => {
                 const selected = group.venueId === selectedVenueId;
-                const icon =
-                    group.events.length > 1
+                const icon = group.markerIconUrl
+                    ? createVenueIcon(group.markerIconUrl, group.category, selected, group.events.length)
+                    : group.events.length > 1
                         ? createClusterIcon(group.events.length, group.categories)
                         : createPinIcon(group.category, selected);
                 return (
