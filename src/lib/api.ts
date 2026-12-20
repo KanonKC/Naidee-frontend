@@ -4,6 +4,7 @@ export interface EventFilters {
     from?: string;
     to?: string;
     categories?: string[];
+    nearTransit?: boolean;
 }
 
 async function apiFetch<T>(path: string): Promise<T> {
@@ -21,6 +22,7 @@ export function listEvents(filters: EventFilters): Promise<EventSummary[]> {
     if (filters.from) params.set("from", filters.from);
     if (filters.to) params.set("to", filters.to);
     if (filters.categories && filters.categories.length > 0) params.set("categories", filters.categories.join(","));
+    if (filters.nearTransit) params.set("near_transit", "true");
     const query = params.toString();
     return apiFetch<EventSummary[]>(`/api/events${query ? `?${query}` : ""}`);
 }

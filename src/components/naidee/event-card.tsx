@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TrainFrontIcon } from "lucide-react";
 import { EventSummary } from "@/lib/types";
 import { categoryColorVar, categorySoftVar, categoryLabel, primaryCategory } from "@/lib/categories";
 import { formatEventDateDisplay } from "@/lib/date-filter";
@@ -10,13 +11,15 @@ import { cn } from "@/lib/utils";
 interface EventCardProps {
     event: EventSummary;
     distance?: string | null;
+    /** e.g. "เดิน 6 นาทีจาก BTS สยาม"; shown only when the venue is near a station. */
+    station?: string | null;
     selected?: boolean;
     onClick?: () => void;
     className?: string;
     style?: React.CSSProperties;
 }
 
-export function EventCard({ event, distance, selected, onClick, className, style }: EventCardProps) {
+export function EventCard({ event, distance, station, selected, onClick, className, style }: EventCardProps) {
     const [imageBroken, setImageBroken] = useState(false);
     const category = primaryCategory(event.categories);
     const color = categoryColorVar(category);
@@ -103,6 +106,12 @@ export function EventCard({ event, distance, selected, onClick, className, style
                         </>
                     )}
                 </div>
+                {station && (
+                    <div className="mt-0.5 flex items-center gap-1 truncate text-[12px] leading-snug text-muted-foreground">
+                        <TrainFrontIcon className="size-3 shrink-0" />
+                        <span className="truncate">{station}</span>
+                    </div>
+                )}
             </div>
         </button>
     );
