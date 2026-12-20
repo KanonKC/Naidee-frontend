@@ -4,7 +4,7 @@ import { SearchIcon } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { CategoryChip } from "@/components/naidee/category-chip";
 import { DateChips } from "@/components/naidee/date-chips";
-import { DateTriggerChip, CategoryTriggerChip } from "@/components/naidee/compact-filters";
+import { DateTriggerChip, CategoryTriggerChip, NearTransitChip } from "@/components/naidee/compact-filters";
 import type { DatePreset } from "@/lib/date-filter";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,8 @@ interface FilterBarProps {
     categories: Set<string>;
     onToggleCategory: (id: string) => void;
     onSelectAll: () => void;
+    nearTransit: boolean;
+    onToggleNearTransit: () => void;
     variant?: "compact" | "full" | "sidebar";
     onSearchOpen?: () => void;
     onCategoryOpen?: () => void;
@@ -34,6 +36,8 @@ export function FilterBar({
     categories,
     onToggleCategory,
     onSelectAll,
+    nearTransit,
+    onToggleNearTransit,
     variant = "full",
     onSearchOpen,
     onCategoryOpen,
@@ -58,6 +62,7 @@ export function FilterBar({
                 <div className="no-scrollbar flex gap-2 overflow-x-auto p-0.5">
                     <DateTriggerChip datePreset={datePreset} customLabel={customLabel} onClick={onDatePick} />
                     <CategoryTriggerChip count={categories.size} onClick={() => onCategoryOpen?.()} />
+                    <NearTransitChip active={nearTransit} onClick={onToggleNearTransit} />
                 </div>
             </div>
         );
@@ -84,6 +89,9 @@ export function FilterBar({
                 {trailingAction}
             </div>
             <DateChips value={datePreset} customLabel={customLabel} onSelect={onDateSelect} onPick={onDatePick} />
+            <div className="flex p-0.5">
+                <NearTransitChip active={nearTransit} onClick={onToggleNearTransit} />
+            </div>
             <div className={cn("no-scrollbar flex gap-2 p-0.5", variant === "full" ? "overflow-x-auto" : "flex-wrap")}>
                 <button
                     type="button"

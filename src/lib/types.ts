@@ -1,3 +1,11 @@
+export interface NearestStation {
+    name: string;
+    name_th: string | null;
+    /** e.g. "BTS Sukhumvit Line", "MRT Blue Line" */
+    line: string;
+    walk_min: number;
+}
+
 export interface Venue {
     id: string;
     name: string;
@@ -6,6 +14,10 @@ export interface Venue {
     lng: number | null;
     /** Sticker filename in public/venue-icons/ (e.g. "river-city.png"). null = default pin. */
     marker_icon: string | null;
+    /** Closest rail station within ~30 min walk. Optional until core-api with transit data is deployed. */
+    nearest_station?: NearestStation | null;
+    /** A station is within the "near BTS/MRT" walking threshold (10 min). */
+    near_transit?: boolean;
 }
 
 export interface EventSummary {

@@ -6,10 +6,12 @@ import {
 	CalendarIcon,
 	ClockIcon,
 	MapPinIcon,
+	TrainFrontIcon,
 	TicketIcon,
 } from "lucide-react";
 import { getEvent } from "@/lib/api";
 import { EventDetail } from "@/lib/types";
+import { nearestStationLabel } from "@/lib/transit";
 import {
 	categoryColorVar,
 	categorySoftVar,
@@ -266,6 +268,11 @@ export function EventDetailContent({
 									</div>
 								)}
 							</InfoRow>
+							{nearestStationLabel(event) && (
+								<InfoRow icon={<TrainFrontIcon className="size-5" />}>
+									{nearestStationLabel(event)}
+								</InfoRow>
+							)}
 						</div>
 						{(event.registration_url || event.permalink) && (
 							<Button

@@ -21,6 +21,7 @@ import {
     type DatePreset,
     type DateRange
 } from "@/lib/date-filter";
+import { isNearTransit, nearestStationLabel } from "@/lib/transit";
 import { haversineMeters, formatDistance, type LatLng } from "@/lib/geo";
 import { Button } from "@/components/ui/button";
 
@@ -54,6 +55,7 @@ export default function Home() {
 
     const [categories, setCategories] = useState<Set<string>>(new Set());
     const [search, setSearch] = useState("");
+    const [nearTransit, setNearTransit] = useState(false);
 
     const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
     const [pinSheetTop, setPinSheetTop] = useState(100);
@@ -92,7 +94,7 @@ export default function Home() {
 
     const appliedRange = useMemo(() => computeDateRange(datePreset, customRange), [datePreset, customRange]);
 
-    function filterEvents(range: DateRange, cats: Set<string>, query: string) {
+    function filterEvents(range: DateRange, cats: Set<string>, query: string, transitOnly: boolean) {
         const q = query.trim().toLowerCase();
         const now = new Date();
         return events
@@ -103,6 +105,7 @@ export default function Home() {
                 if (end < now) return false;
                 if (!rangesOverlap(range.from, range.to, start, end)) return false;
                 if (cats.size > 0 && !e.categories.some((c) => cats.has(c))) return false;
+                if (transitOnly && !isNearTransit(e)) return false;
                 if (q && !`${e.title ?? ""} ${e.venue?.name ?? ""}`.toLowerCase().includes(q)) return false;
                 return true;
             })
@@ -110,18 +113,18 @@ export default function Home() {
     }
 
     const filteredEvents = useMemo(
-        () => filterEvents(appliedRange, categories, search),
+        () => filterEvents(appliedRange, categories, search, nearTransit),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [events, appliedRange, categories, search]
+        [events, appliedRange, categories, search, nearTransit]
     );
 
     const pendingCount = useMemo(() => {
         const range = draftRange?.from
             ? computeDateRange("custom", { from: draftRange.from, to: draftRange.to ?? draftRange.from })
             : appliedRange;
-        return filterEvents(range, categories, search).length;
+        return filterEvents(range, categories, search, nearTransit).length;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [draftRange, appliedRange, categories, search, events]);
+    }, [draftRange, appliedRange, categories, search, nearTransit, events]);
 
     function eventDistance(event: EventSummary): string | null {
         if (!userLocation || event.venue?.lat == null || event.venue?.lng == null) return null;
@@ -186,6 +189,7 @@ export default function Home() {
         setCustomRange(null);
         setCategories(new Set());
         setSearch("");
+        setNearTransit(false);
         setSelectedVenueId(null);
     }
 
@@ -214,6 +218,11 @@ export default function Home() {
         onSelectAll: () => {
             setCategories(new Set());
             setSelectedVenueId(null);
+        },
+        nearTransit,
+        onToggleNearTransit: () => {
+            setNearTransit((v) => !v);
+            setSelectedVenueId(null);
         }
     };
 
@@ -224,7 +233,7 @@ export default function Home() {
         : [];
     const selectedVenueName = selectedVenueEvents[0]?.venue?.name ?? "";
 
-    const hasActiveFilters = datePreset !== "all" || categories.size > 0 || search.trim() !== "";
+    const hasActiveFilters = datePreset !== "all" || categories.size > 0 || search.trim() !== "" || nearTransit;
 
     function renderCountLine(showClear: boolean) {
         return (
@@ -256,6 +265,7 @@ export default function Home() {
                         <EventCard
                             event={event}
                             distance={eventDistance(event)}
+                            station={nearestStationLabel(event)}
                             selected={!!selectedVenueId && event.venue?.id === selectedVenueId}
                             onClick={() => onCardClick(event)}
                         />

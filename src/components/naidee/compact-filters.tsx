@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { CalendarIcon, TagIcon, ChevronDownIcon } from "lucide-react";
+import { CalendarIcon, TagIcon, ChevronDownIcon, TrainFrontIcon } from "lucide-react";
 import type { DatePreset } from "@/lib/date-filter";
 
 const PRESET_LABEL: Record<Exclude<DatePreset, "custom">, string> = {
@@ -60,6 +60,27 @@ export function CategoryTriggerChip({ count, onClick }: CategoryTriggerChipProps
             <TagIcon className="size-3.5" />
             หมวดหมู่{active ? ` (${count})` : ""}
             <ChevronDownIcon className="size-3.5 opacity-70" />
+        </button>
+    );
+}
+
+interface NearTransitChipProps {
+    active: boolean;
+    onClick: () => void;
+}
+
+/** On/off toggle for the "near BTS/MRT" filter (walk 10 min or less to a station). */
+export function NearTransitChip({ active, onClick }: NearTransitChipProps) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-pressed={active}
+            className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 font-sans text-[13px] font-semibold transition-colors duration-150 ease-out"
+            style={chipStyle(active)}
+        >
+            <TrainFrontIcon className="size-3.5" />
+            ใกล้ BTS/MRT
         </button>
     );
 }
