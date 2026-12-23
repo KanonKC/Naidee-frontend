@@ -34,3 +34,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Admin area (`/admin`)
+
+The admin dashboard lives at `/admin` in this app. It is protected by Google login plus an email allowlist, and talks to core-api through the server-side proxy at `/api/admin/*` (the admin API key never reaches the browser).
+
+Required server env vars:
+
+| Var | Purpose |
+| --- | --- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth "Web application" client. Authorized redirect URI: `<APP_URL>/api/admin/auth/callback` |
+| `ADMIN_EMAILS` | Comma separated list of Google emails allowed in. Checked on every request. |
+| `ADMIN_SESSION_SECRET` | Random string, at least 32 characters, signs the `naidee_admin` session cookie (7 days). |
+| `CORE_ADMIN_API_KEY` | Must equal core-api `ADMIN_API_KEY`. |
+| `API_URL` | core-api base URL as seen from the Next server (default `http://localhost:8081`). |
+| `APP_URL` | Optional public base URL, used to build the OAuth redirect URI behind a proxy. |
+
+Pages: dashboard (trigger ingest / filter / process / run all), run history, run detail with log lines and raw LLM responses, post detail, and config (admin value first, env fallback; secrets are write-only).
