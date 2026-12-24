@@ -50,4 +50,4 @@ Required server env vars:
 | `API_URL` | core-api base URL as seen from the Next server (default `http://localhost:8081`). |
 | `APP_URL` | Optional public base URL, used to build the OAuth redirect URI behind a proxy. |
 
-Pages: dashboard (trigger ingest / filter / process / run all, and a separate station refresh that Run all never starts), run history, run detail with log lines and raw LLM responses, post detail, and config (admin value first, env fallback; secrets are write-only).
+Pages: dashboard (trigger ingest / filter / process / run all, and separate station refresh and walking time jobs that Run all never starts), run history, run detail with log lines and raw LLM responses, post detail, and config (admin value first, env fallback; secrets are write-only).

@@ -4,10 +4,10 @@
 
 /** The three stages Run all goes through. */
 export type PipelineStep = "ingestion" | "filter" | "processing";
-/** Every job with a run history. transit (station refresh) is never part of Run all. */
-export type Step = PipelineStep | "transit";
-export const STEPS: Step[] = ["ingestion", "filter", "processing", "transit"];
-export const STEP_LABEL: Record<Step, string> = { ingestion: "Ingest", filter: "Filter", processing: "Process", transit: "Stations" };
+/** Every job with a run history. transit (station refresh) and walking (walking times) are never part of Run all. */
+export type Step = PipelineStep | "transit" | "walking";
+export const STEPS: Step[] = ["ingestion", "filter", "processing", "transit", "walking"];
+export const STEP_LABEL: Record<Step, string> = { ingestion: "Ingest", filter: "Filter", processing: "Process", transit: "Stations", walking: "Walking time" };
 
 export interface Run {
     step: Step;
@@ -22,6 +22,8 @@ export interface Run {
     duration_ms: number;
     error: string | null;
     batch_id: string | null;
+    /** walking only: osrm, or haversine for the straight-line estimate. */
+    router?: string | null;
     counters: Record<string, number>;
 }
 
@@ -30,6 +32,8 @@ export interface Summary {
     backlog: { awaiting_filter: number; awaiting_processing: number };
     /** Missing from a core-api older than the station refresh. */
     transit?: { latest: Run | null; open: Run | null; stations: number; refreshed_at: string | null; venues_pending: number };
+    /** Missing from a core-api older than the walking time job. */
+    walking?: { latest: Run | null; open: Run | null };
     run_all_in_progress: boolean | null;
     ingestion_reachable: boolean;
     ingestion_error: string | null;

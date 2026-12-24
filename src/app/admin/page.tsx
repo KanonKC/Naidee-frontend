@@ -9,7 +9,7 @@ import { adminFetch, AdminApiError, PipelineStep, Run, Step, STEP_LABEL, Summary
 import { usePoll } from "@/components/admin/use-poll";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { RunsTable, Counters } from "@/components/admin/runs-table";
-import { formatDuration, formatRelative, formatTime } from "@/components/admin/format";
+import { formatDuration, formatRelative, formatTime, ROUTER_LABEL } from "@/components/admin/format";
 
 const LIMIT_HINT: Record<PipelineStep, string> = {
     ingestion: "โพสต์ล่าสุดต่อ account (ว่าง = IG_MEDIA_LIMIT)",
@@ -31,7 +31,7 @@ async function loadDashboard(): Promise<Dashboard> {
 }
 
 function isBusy(data: Dashboard): boolean {
-    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null) || Boolean(data.summary.transit?.open);
+    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null) || Boolean(data.summary.transit?.open) || Boolean(data.summary.walking?.open);
 }
 
 export default function AdminDashboardPage() {
@@ -114,7 +114,12 @@ export default function AdminDashboardPage() {
                         <h2 className="font-semibold">งานแยก</h2>
                         <p className="text-sm text-muted-foreground">กดรันเองเท่านั้น ไม่รวมอยู่ใน Run all</p>
                     </div>
-                    <StationsCard transit={data.summary.transit} onRun={() => trigger("transit")} />
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <StationsCard transit={data.summary.transit} onRun={() => trigger("transit")} />
+                        {data.summary.walking ? (
+                            <WalkingCard walking={data.summary.walking} hasStations={data.summary.transit.stations > 0} onRun={() => trigger("walking")} />
+                        ) : null}
+                    </div>
                 </section>
             ) : null}
 
@@ -202,12 +207,40 @@ function StationsCard({ transit, onRun }: { transit: NonNullable<Summary["transi
                 <div className="text-xs text-muted-foreground">
                     ในระบบมี {transit.stations} สถานี
                     {transit.refreshed_at ? ` ดึงล่าสุด ${formatTime(transit.refreshed_at)} (${formatRelative(transit.refreshed_at)})` : ""}
-                    <div>{transit.venues_pending} venue รอจับคู่สถานี (ทำตอนจบ Process รอบถัดไป)</div>
+                    <div>{transit.venues_pending} venue รอจับคู่สถานี (ทำตอนจบ Process รอบถัดไป หรือกดคำนวณเวลาเดินใหม่)</div>
                 </div>
                 <ConfirmButton
                     label="ดึงข้อมูลสถานีใหม่"
                     confirmText="ดึงสถานีทั้งหมดจาก OpenStreetMap ใหม่ แล้วให้ทุก venue จับคู่สถานีใหม่?"
                     disabled={transit.open !== null}
+                    onConfirm={onRun}
+                />
+            </CardContent>
+        </Card>
+    );
+}
+
+function WalkingCard({ walking, hasStations, onRun }: { walking: NonNullable<Summary["walking"]>; hasStations: boolean; onRun: () => Promise<void> }) {
+    const shown = walking.open ?? walking.latest;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                    เวลาเดินไปสถานี (OSRM)
+                    <RunBadges run={shown} />
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+                <LastRun run={shown} />
+                <div className="text-xs text-muted-foreground">
+                    {shown?.router ? <div>วิธีคำนวณ: {ROUTER_LABEL[shown.router] ?? shown.router}</div> : null}
+                    {hasStations ? "คำนวณใหม่ทุก venue โดยไม่ดึงสถานีและไม่รัน Process" : "ยังไม่มีสถานีในระบบ ต้องดึงข้อมูลสถานีก่อน"}
+                </div>
+                <ConfirmButton
+                    label="คำนวณเวลาเดินใหม่"
+                    confirmText="คำนวณเวลาเดินจากทุก venue ไปสถานีใกล้เคียงใหม่?"
+                    disabled={walking.open !== null || !hasStations}
                     onConfirm={onRun}
                 />
             </CardContent>
