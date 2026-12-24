@@ -7,6 +7,7 @@ import { usePoll } from "@/components/admin/use-poll";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Counters } from "@/components/admin/runs-table";
 import { RunLlmCalls } from "@/components/admin/llm-calls";
+import { LogValue } from "@/components/admin/json-view";
 import { formatDuration, formatTime } from "@/components/admin/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -56,7 +57,11 @@ export default function AdminRunPage({ params }: PageProps<"/admin/runs/[step]/[
                         <div className="text-xs text-muted-foreground">ผลลัพธ์</div>
                         <Counters counters={run.counters} />
                     </div>
-                    {run.error ? <p className="rounded-md bg-red-50 p-2 text-red-700 sm:col-span-2 lg:col-span-4">{run.error}</p> : null}
+                    {run.error ? (
+                        <p className="rounded-md bg-red-50 p-2 text-red-700 sm:col-span-2 lg:col-span-4">
+                            <LogValue label="Error ของรัน" value={run.error} />
+                        </p>
+                    ) : null}
                 </CardContent>
             </Card>
 
@@ -93,8 +98,8 @@ export default function AdminRunPage({ params }: PageProps<"/admin/runs/[step]/[
                                     <span className="text-muted-foreground">{formatTime(log.at)}</span>
                                     <StatusBadge value={log.level} />
                                     <span className="font-medium">{log.message}</span>
-                                    {log.data ? <span className="break-all text-muted-foreground">{JSON.stringify(log.data)}</span> : null}
-                                    {log.error ? <span className="break-all text-red-700">{log.error}</span> : null}
+                                    {log.data ? <LogValue label={log.message} value={log.data} className="text-muted-foreground" /> : null}
+                                    {log.error ? <LogValue label={`Error: ${log.message}`} value={log.error} className="text-red-700" /> : null}
                                 </li>
                             ))}
                         </ol>

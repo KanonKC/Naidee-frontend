@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Run, STEP_LABEL } from "@/lib/admin/api";
 import { StatusBadge } from "./status-badge";
+import { LogValue } from "./json-view";
 import { COUNTER_LABEL, formatDuration, formatTime } from "./format";
 
 export function RunsTable({ runs }: { runs: Run[] }) {
@@ -43,9 +44,7 @@ export function RunsTable({ runs }: { runs: Run[] }) {
                             <td className="px-3 py-2 text-xs text-muted-foreground">{run.trigger === "cron" ? "cron" : run.triggered_by ?? "manual"}</td>
                             <td className="px-3 py-2 text-xs text-muted-foreground">
                                 {run.error ? (
-                                    <span className="line-clamp-1 max-w-xs text-red-700" title={run.error}>
-                                        {run.error}
-                                    </span>
+                                    <LogValue label={`Error ของ ${STEP_LABEL[run.step]} run #${run.id}`} value={run.error} className="block max-w-xs text-red-700" />
                                 ) : (
                                     <Counters counters={run.counters} />
                                 )}

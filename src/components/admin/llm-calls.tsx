@@ -6,7 +6,7 @@ import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { adminFetch, LlmCall, Step } from "@/lib/admin/api";
 import { StatusBadge } from "./status-badge";
-import { JsonView } from "./json-view";
+import { JsonView, LogValue } from "./json-view";
 import { formatTime } from "./format";
 
 const RESULTS = ["succeeded", "parse_failed", "errored", "expired", "canceled", "missing"];
@@ -120,7 +120,12 @@ export function LlmCallRow({ call, showRun }: { call: LlmCall; showRun?: boolean
                             </Link>
                         ) : null}
                     </div>
-                    {call.error ? <p className="rounded-md bg-red-50 p-2 text-xs text-red-700">{call.error}</p> : null}
+                    {call.error ? (
+                        <p className="rounded-md bg-red-50 p-2 text-xs text-red-700">
+                            <LogValue label="Error" value={call.error} />
+                        </p>
+                    ) : null}
+                    {caption ? <JsonView label="Caption" value={caption} /> : null}
                     {call.response_text ? <JsonView label="คำตอบของโมเดล" value={call.response_text} /> : null}
                     {call.parsed ? <JsonView label="ผลหลัง parse" value={call.parsed} /> : null}
                     <JsonView label="Request ที่ส่งไป" value={call.request} />
