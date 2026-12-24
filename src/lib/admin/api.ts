@@ -67,9 +67,22 @@ export interface ConfigEntry {
     key: string;
     group: string;
     label: string;
+    /** What the setting does, and something to know before changing it. */
+    description?: string;
+    note?: string | null;
+    used_in?: { service: string; stage: string; file: string }[];
+    type?: "text" | "number" | "duration" | "cron" | "url" | "boolean" | "select";
+    options?: string[] | null;
+    unit?: string | null;
+    /** "restart" takes effect at the service's next boot. */
+    apply?: "live" | "restart";
+    allow_empty?: boolean;
+    /** false when the running ingestion service is too old to know the key. */
+    supported?: boolean;
     secret: boolean;
     source: "admin" | "env" | "default" | "unset" | null;
     value: string | null;
+    /** The default: the .env value, or the one in code when .env has none. */
     env_source: "env" | "default" | "unset" | null;
     env_value: string | null;
     pending: boolean;
@@ -77,7 +90,23 @@ export interface ConfigEntry {
     updated_by: string | null;
 }
 
+export interface ConfigGroup {
+    id: string;
+    label: string;
+    description: string;
+}
+
+export interface ConfigAuditRow {
+    id: string;
+    key: string;
+    action: string;
+    actor: string | null;
+    value_fingerprint: string | null;
+    at: string;
+}
+
 export interface ConfigList {
+    groups?: ConfigGroup[];
     keys: ConfigEntry[];
     /** null from an ingestion service that has nothing to report (older versions). */
     problems: string[] | null;
