@@ -79,7 +79,8 @@ export interface ConfigEntry {
 
 export interface ConfigList {
     keys: ConfigEntry[];
-    problems: string[];
+    /** null from an ingestion service that has nothing to report (older versions). */
+    problems: string[] | null;
     ingestion_reachable: boolean;
     ingestion_error: string | null;
     encryption_ready: boolean;

@@ -71,7 +71,7 @@ export default function AdminConfigPage() {
             {list && !list.encryption_ready ? (
                 <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">CONFIG_ENCRYPTION_KEY ยังไม่ได้ตั้งที่ core-api จึงบันทึก secret ไม่ได้</p>
             ) : null}
-            {list?.problems.length ? (
+            {list?.problems?.length ? (
                 <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
                     <p className="font-medium">ingestion service ข้ามค่าเหล่านี้:</p>
                     <ul className="list-disc pl-5">
