@@ -41,7 +41,13 @@ export interface EventSummary {
     thumbnail_url: string | null;
 }
 
+export interface VenueDetail extends Venue {
+    /** Every station within the near threshold, closest first, one entry per line. Missing from an older core-api. */
+    nearby_stations?: NearestStation[];
+}
+
 export interface EventDetail extends EventSummary {
+    venue: VenueDetail | null;
     caption: string | null;
     permalink: string;
     media_url: string | null;
