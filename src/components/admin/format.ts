@@ -38,5 +38,6 @@ export const COUNTER_LABEL: Record<string, string> = {
     posts_succeeded: "succeeded",
     posts_failed: "failed",
     events_found: "events found",
-    events_geocoded: "geocoded"
+    events_geocoded: "geocoded",
+    stations_fetched: "stations"
 };

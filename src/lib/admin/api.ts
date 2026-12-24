@@ -2,9 +2,12 @@
 
 /** Browser-side helpers for the admin pages. Everything goes through /api/admin. */
 
-export type Step = "ingestion" | "filter" | "processing";
-export const STEPS: Step[] = ["ingestion", "filter", "processing"];
-export const STEP_LABEL: Record<Step, string> = { ingestion: "Ingest", filter: "Filter", processing: "Process" };
+/** The three stages Run all goes through. */
+export type PipelineStep = "ingestion" | "filter" | "processing";
+/** Every job with a run history. transit (station refresh) is never part of Run all. */
+export type Step = PipelineStep | "transit";
+export const STEPS: Step[] = ["ingestion", "filter", "processing", "transit"];
+export const STEP_LABEL: Record<Step, string> = { ingestion: "Ingest", filter: "Filter", processing: "Process", transit: "Stations" };
 
 export interface Run {
     step: Step;
@@ -23,8 +26,10 @@ export interface Run {
 }
 
 export interface Summary {
-    steps: { step: Step; latest: Run | null; open: Run | null; next_run: string | null }[];
+    steps: { step: PipelineStep; latest: Run | null; open: Run | null; next_run: string | null }[];
     backlog: { awaiting_filter: number; awaiting_processing: number };
+    /** Missing from a core-api older than the station refresh. */
+    transit?: { latest: Run | null; open: Run | null; stations: number; refreshed_at: string | null; venues_pending: number };
     run_all_in_progress: boolean | null;
     ingestion_reachable: boolean;
     ingestion_error: string | null;

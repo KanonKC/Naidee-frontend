@@ -5,13 +5,13 @@ import { useState } from "react";
 import { PlayIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { adminFetch, AdminApiError, Run, Step, STEP_LABEL, Summary } from "@/lib/admin/api";
+import { adminFetch, AdminApiError, PipelineStep, Run, Step, STEP_LABEL, Summary } from "@/lib/admin/api";
 import { usePoll } from "@/components/admin/use-poll";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { RunsTable, Counters } from "@/components/admin/runs-table";
 import { formatDuration, formatRelative, formatTime } from "@/components/admin/format";
 
-const LIMIT_HINT: Record<Step, string> = {
+const LIMIT_HINT: Record<PipelineStep, string> = {
     ingestion: "โพสต์ล่าสุดต่อ account (ว่าง = IG_MEDIA_LIMIT)",
     filter: "จำนวนโพสต์สูงสุดรอบนี้ (ว่าง = FILTER_POST_LIMIT)",
     processing: "จำนวนโพสต์สูงสุดรอบนี้ (ว่าง = LLM_POST_LIMIT)"
@@ -31,7 +31,7 @@ async function loadDashboard(): Promise<Dashboard> {
 }
 
 function isBusy(data: Dashboard): boolean {
-    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null);
+    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null) || Boolean(data.summary.transit?.open);
 }
 
 export default function AdminDashboardPage() {
@@ -108,6 +108,16 @@ export default function AdminDashboardPage() {
                 {!data && !error ? <p className="text-sm text-muted-foreground">กำลังโหลด...</p> : null}
             </div>
 
+            {data?.summary.transit ? (
+                <section className="space-y-2">
+                    <div>
+                        <h2 className="font-semibold">งานแยก</h2>
+                        <p className="text-sm text-muted-foreground">กดรันเองเท่านั้น ไม่รวมอยู่ใน Run all</p>
+                    </div>
+                    <StationsCard transit={data.summary.transit} onRun={() => trigger("transit")} />
+                </section>
+            ) : null}
+
             <section className="space-y-2">
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold">รันล่าสุด</h2>
@@ -129,7 +139,7 @@ function StepCard({
     backlog,
     onRun
 }: {
-    step: Step;
+    step: PipelineStep;
     latest: Run | null;
     open: Run | null;
     nextRun: string | null;
@@ -144,31 +154,11 @@ function StepCard({
             <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                     {STEP_LABEL[step]}
-                    {shown ? (
-                        <span className="flex gap-1">
-                            <StatusBadge value={shown.status} />
-                            {shown.stale ? <StatusBadge value="stale" /> : null}
-                        </span>
-                    ) : null}
+                    <RunBadges run={shown} />
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-                {shown ? (
-                    <div className="space-y-1">
-                        <Link href={`/admin/runs/${step}/${shown.id}`} className="text-primary hover:underline">
-                            Run #{shown.id}
-                        </Link>
-                        <span className="text-muted-foreground">
-                            {" "}
-                            {formatTime(shown.started_at)} ({formatDuration(shown.duration_ms)})
-                        </span>
-                        <div className="text-xs text-muted-foreground">
-                            {shown.error ? <span className="text-red-700">{shown.error}</span> : <Counters counters={shown.counters} />}
-                        </div>
-                    </div>
-                ) : (
-                    <p className="text-muted-foreground">ยังไม่เคยรัน</p>
-                )}
+                <LastRun run={shown} />
                 <div className="text-xs text-muted-foreground">
                     Cron ถัดไป: {nextRun ? `${formatTime(nextRun)} (${formatRelative(nextRun)})` : "-"}
                     {backlog ? <div>{backlog}</div> : null}
@@ -193,6 +183,63 @@ function StepCard({
                 </div>
             </CardContent>
         </Card>
+    );
+}
+
+function StationsCard({ transit, onRun }: { transit: NonNullable<Summary["transit"]>; onRun: () => Promise<void> }) {
+    const shown = transit.open ?? transit.latest;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                    สถานีรถไฟฟ้า (BTS/MRT)
+                    <RunBadges run={shown} />
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+                <LastRun run={shown} />
+                <div className="text-xs text-muted-foreground">
+                    ในระบบมี {transit.stations} สถานี
+                    {transit.refreshed_at ? ` ดึงล่าสุด ${formatTime(transit.refreshed_at)} (${formatRelative(transit.refreshed_at)})` : ""}
+                    <div>{transit.venues_pending} venue รอจับคู่สถานี (ทำตอนจบ Process รอบถัดไป)</div>
+                </div>
+                <ConfirmButton
+                    label="ดึงข้อมูลสถานีใหม่"
+                    confirmText="ดึงสถานีทั้งหมดจาก OpenStreetMap ใหม่ แล้วให้ทุก venue จับคู่สถานีใหม่?"
+                    disabled={transit.open !== null}
+                    onConfirm={onRun}
+                />
+            </CardContent>
+        </Card>
+    );
+}
+
+function RunBadges({ run }: { run: Run | null }) {
+    if (!run) return null;
+    return (
+        <span className="flex gap-1">
+            <StatusBadge value={run.status} />
+            {run.stale ? <StatusBadge value="stale" /> : null}
+        </span>
+    );
+}
+
+function LastRun({ run }: { run: Run | null }) {
+    if (!run) return <p className="text-muted-foreground">ยังไม่เคยรัน</p>;
+    return (
+        <div className="space-y-1">
+            <Link href={`/admin/runs/${run.step}/${run.id}`} className="text-primary hover:underline">
+                Run #{run.id}
+            </Link>
+            <span className="text-muted-foreground">
+                {" "}
+                {formatTime(run.started_at)} ({formatDuration(run.duration_ms)})
+            </span>
+            <div className="text-xs text-muted-foreground">
+                {run.error ? <span className="text-red-700">{run.error}</span> : <Counters counters={run.counters} />}
+            </div>
+        </div>
     );
 }
 
