@@ -20,6 +20,12 @@ export interface Venue {
     near_transit?: boolean;
 }
 
+/** Display settings an admin can change, from core-api's public /api/map-config. */
+export interface MapConfig {
+    /** Height of a venue's own icon. */
+    venue_icon_size_px: number;
+}
+
 export interface EventSummary {
     id: string;
     title: string | null;

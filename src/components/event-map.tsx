@@ -6,12 +6,15 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { LocateIcon, Loader2Icon } from "lucide-react";
+import { getMapConfig } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
 import {
     createPinIcon,
     createClusterIcon,
     createUserLocationIcon,
     createVenueIcon,
+    DEFAULT_VENUE_ICON_SIZE,
+    venueIconSize,
     venueIconUrl
 } from "@/components/naidee/map-pin-icon";
 import { RAIL_VISIBLE_BY_DEFAULT, RailLayer, RailToggle } from "@/components/naidee/rail-layer";
@@ -226,6 +229,20 @@ interface EventMapProps {
 export default function EventMap({ events, selectedVenueId, onSelectVenue, onMapClick, userLocation, onLocated, locateBottomOffset, autoLocate }: EventMapProps) {
     const venueGroups = groupByVenue(events);
     const [showRail, setShowRail] = useState(RAIL_VISIBLE_BY_DEFAULT);
+    const [iconSize, setIconSize] = useState(DEFAULT_VENUE_ICON_SIZE);
+
+    useEffect(() => {
+        let cancelled = false;
+        getMapConfig()
+            .then((mapConfig) => {
+                if (!cancelled) setIconSize(venueIconSize(mapConfig?.venue_icon_size_px));
+            })
+            // The map works without it, for example before core-api has the endpoint.
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     return (
         <MapContainer center={BANGKOK_CENTER} zoom={13} scrollWheelZoom zoomControl={false} className="h-full w-full">
@@ -237,7 +254,7 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
             {venueGroups.map((group) => {
                 const selected = group.venueId === selectedVenueId;
                 const icon = group.markerIconUrl
-                    ? createVenueIcon(group.markerIconUrl, group.category, selected, group.events.length)
+                    ? createVenueIcon(group.markerIconUrl, group.category, selected, group.events.length, iconSize)
                     : group.events.length > 1
                         ? createClusterIcon(group.events.length, group.categories)
                         : createPinIcon(group.category, selected);

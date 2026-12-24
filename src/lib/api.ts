@@ -1,4 +1,4 @@
-import { EventDetail, EventSummary } from "@/lib/types";
+import { EventDetail, EventSummary, MapConfig } from "@/lib/types";
 
 export interface EventFilters {
     from?: string;
@@ -29,4 +29,8 @@ export function listEvents(filters: EventFilters): Promise<EventSummary[]> {
 
 export function getEvent(id: string): Promise<EventDetail> {
     return apiFetch<EventDetail>(`/api/events/${id}`);
+}
+
+export function getMapConfig(): Promise<MapConfig> {
+    return apiFetch<MapConfig>("/api/map-config");
 }

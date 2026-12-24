@@ -34,19 +34,32 @@ export function venueIconUrl(markerIcon: string | null | undefined): string | nu
     return `${VENUE_ICON_BASE.replace(/\/?$/, "/")}${markerIcon}`;
 }
 
+/** Icon height when the admin setting (VENUE_ICON_SIZE_PX) cannot be read. */
+export const DEFAULT_VENUE_ICON_SIZE = 32;
+const VENUE_ICON_ASPECT = 1.5;
+const VENUE_ICON_SELECTED_SCALE = 4 / 3;
+
+/** The admin's icon size, or the default if core-api sent something unusable. */
+export function venueIconSize(value: unknown): number {
+    return Number.isInteger(value) && (value as number) >= 16 && (value as number) <= 128 ? (value as number) : DEFAULT_VENUE_ICON_SIZE;
+}
+
 /**
  * Venue sticker shown instead of the default pin. If the image fails to load,
  * it hides itself and the default pin underneath takes its place.
+ * `size` is the unselected height in px; the default pin keeps its own size.
  * `count` > 1 adds a number badge (replaces the cluster icon for that venue).
  */
 export function createVenueIcon(
     src: string,
     category: string | null,
     selected: boolean,
-    count = 1
+    count = 1,
+    size = DEFAULT_VENUE_ICON_SIZE
 ): L.DivIcon {
-    const width = selected ? 64 : 48;
-    const height = selected ? 43 : 32;
+    const scaled = selected ? size * VENUE_ICON_SELECTED_SCALE : size;
+    const width = Math.round(scaled * VENUE_ICON_ASPECT);
+    const height = Math.round(scaled);
     const pinSize = selected ? 44 : 32;
     const pinHeight = pinSize + 8;
     const color = categoryColorVar(category);
