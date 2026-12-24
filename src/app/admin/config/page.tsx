@@ -1,41 +1,46 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { adminFetch, ConfigEntry, ConfigList } from "@/lib/admin/api";
-import { StatusBadge } from "@/components/admin/status-badge";
-import { formatTime } from "@/components/admin/format";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { SearchIcon } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { adminFetch, ConfigAuditRow, ConfigEntry, ConfigGroup, ConfigList } from "@/lib/admin/api";
+import { AuditList } from "@/components/admin/config/audit-list";
+import { ConfigRow } from "@/components/admin/config/config-row";
+import { cn } from "@/lib/utils";
 
-const GROUP_LABEL: Record<string, string> = {
-    instagram: "Instagram (Ingest)",
-    llm: "LLM (Process)",
-    filter: "Filter",
-    batch: "Batch",
-    geocode: "Geocode",
-    schedule: "Schedule",
-    alert: "Alert"
+type Filter = "all" | "admin" | "secret" | "attention";
+
+/** Saved but not in force. */
+const needsAttention = (entry: ConfigEntry) => entry.pending;
+
+const MATCHES: Record<Filter, (entry: ConfigEntry) => boolean> = {
+    all: () => true,
+    admin: (entry) => entry.source === "admin",
+    secret: (entry) => entry.secret,
+    attention: needsAttention
 };
 
-interface AuditRow {
-    id: string;
-    key: string;
-    action: string;
-    actor: string | null;
-    value_fingerprint: string | null;
-    at: string;
+function matchesSearch(entry: ConfigEntry, query: string): boolean {
+    const text = [entry.key, entry.label, entry.description, entry.note, ...(entry.used_in ?? []).flatMap((usage) => [usage.stage, usage.file])].join(" ").toLowerCase();
+    return query
+        .toLowerCase()
+        .split(/\s+/)
+        .every((word) => text.includes(word));
 }
 
 export default function AdminConfigPage() {
     const [list, setList] = useState<ConfigList | null>(null);
-    const [audit, setAudit] = useState<AuditRow[]>([]);
+    const [audit, setAudit] = useState<ConfigAuditRow[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [query, setQuery] = useState("");
+    const [filter, setFilter] = useState<Filter>("all");
 
     const [version, setVersion] = useState(0);
-    const load = useCallback(async () => setVersion((current) => current + 1), []);
+    const reload = useCallback(() => setVersion((current) => current + 1), []);
 
     useEffect(() => {
         let cancelled = false;
-        Promise.all([adminFetch<ConfigList>("configs"), adminFetch<{ data: AuditRow[] }>("configs/audit")])
+        Promise.all([adminFetch<ConfigList>("configs"), adminFetch<{ data: ConfigAuditRow[] }>("configs/audit")])
             .then(([configs, auditRes]) => {
                 if (cancelled) return;
                 setList(configs);
@@ -48,177 +53,137 @@ export default function AdminConfigPage() {
         };
     }, [version]);
 
-    const groups = new Map<string, ConfigEntry[]>();
-    for (const entry of list?.keys ?? []) {
-        groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry]);
-    }
+    const entries = useMemo(() => list?.keys ?? [], [list]);
+    const groups = useMemo(() => {
+        const known: ConfigGroup[] = list?.groups ?? [...new Set(entries.map((entry) => entry.group))].map((id) => ({ id, label: id, description: "" }));
+        const visible = entries.filter((entry) => MATCHES[filter](entry) && matchesSearch(entry, query.trim()));
+        return known.map((group) => ({ ...group, entries: visible.filter((entry) => entry.group === group.id) })).filter((group) => group.entries.length > 0);
+    }, [list, entries, filter, query]);
+
+    const count = (which: Filter) => entries.filter(MATCHES[which]).length;
+    const filters: { id: Filter; label: string }[] = [
+        { id: "all", label: "ทั้งหมด" },
+        { id: "admin", label: "ตั้งโดย Admin" },
+        { id: "secret", label: "Secret" },
+        ...(count("attention") > 0 || filter === "attention" ? [{ id: "attention" as const, label: "ยังไม่มีผล" }] : [])
+    ];
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
             <div>
                 <h1 className="text-xl font-semibold">Config</h1>
                 <p className="text-sm text-muted-foreground">
-                    ค่าที่ตั้งที่นี่ (Admin) ใช้ก่อน ถ้าไม่ได้ตั้งจะใช้ค่าจาก env และถ้า env ไม่มีจะใช้ค่า default ของระบบ กด Reset เพื่อกลับไปใช้ env
+                    ทุกค่าเริ่มจาก Default ซึ่งมาจาก .env ถ้าตั้งค่า Admin ที่นี่ ระบบจะใช้ค่า Admin แทน และกดกลับไปใช้ Default ได้ทุกเมื่อ
                 </p>
             </div>
 
             {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
             {list && !list.ingestion_reachable ? (
                 <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
-                    ติดต่อ ingestion service ไม่ได้ ({list.ingestion_error}) จึงไม่เห็นค่าจาก env ค่าที่บันทึกจะมีผลเมื่อ service อ่าน config รอบถัดไป
+                    ติดต่อ ingestion service ไม่ได้ ({list.ingestion_error}) จึงไม่เห็นค่า Default และค่าที่บันทึกจะมีผลเมื่อ service กลับมาอ่าน config
                 </p>
             ) : null}
             {list && !list.encryption_ready ? (
-                <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">CONFIG_ENCRYPTION_KEY ยังไม่ได้ตั้งที่ core-api จึงบันทึก secret ไม่ได้</p>
+                <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">CONFIG_ENCRYPTION_KEY ยังไม่ได้ตั้งที่ core-api จึงบันทึกหรือดู secret ไม่ได้</p>
             ) : null}
             {list?.problems?.length ? (
                 <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
                     <p className="font-medium">ingestion service ข้ามค่าเหล่านี้:</p>
                     <ul className="list-disc pl-5">
                         {list.problems.map((problem) => (
-                            <li key={problem}>{problem}</li>
+                            <li key={problem} className="break-words">
+                                {problem}
+                            </li>
                         ))}
                     </ul>
                 </div>
             ) : null}
 
-            {[...groups.entries()].map(([group, entries]) => (
-                <section key={group} className="space-y-2">
-                    <h2 className="font-semibold">{GROUP_LABEL[group] ?? group}</h2>
-                    <ul className="divide-y rounded-lg border bg-background">
-                        {entries.map((entry) => (
-                            <ConfigRow key={entry.key} entry={entry} onChanged={load} />
-                        ))}
-                    </ul>
-                </section>
-            ))}
+            {!list && !error ? (
+                <div className="space-y-3">
+                    <Skeleton className="h-9 w-full" />
+                    <Skeleton className="h-40 w-full" />
+                    <Skeleton className="h-40 w-full" />
+                </div>
+            ) : null}
 
-            <section className="space-y-2">
-                <h2 className="font-semibold">ประวัติการแก้ไข</h2>
-                {audit.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">ยังไม่มีการแก้ไข</p>
-                ) : (
-                    <ul className="divide-y rounded-lg border bg-background text-sm">
-                        {audit.map((row) => (
-                            <li key={row.id} className="flex flex-wrap gap-x-3 px-3 py-2">
-                                <span className="text-muted-foreground">{formatTime(row.at)}</span>
-                                <span className="font-mono">{row.key}</span>
-                                <span>{row.action === "reset" ? "reset to env" : "set"}</span>
-                                <span className="text-muted-foreground">{row.actor ?? "-"}</span>
-                                {row.value_fingerprint ? <span className="font-mono text-xs text-muted-foreground">#{row.value_fingerprint}</span> : null}
+            {list ? (
+                <div className="gap-8 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)]">
+                    <nav aria-label="หมวด config" className="hidden lg:block">
+                        <ul className="sticky top-20 space-y-0.5 text-sm">
+                            {groups.map((group) => (
+                                <li key={group.id}>
+                                    <a href={`#group-${group.id}`} className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+                                        <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                                        <span className="text-xs tabular-nums">{group.entries.length}</span>
+                                    </a>
+                                </li>
+                            ))}
+                            <li>
+                                <a href="#history" className="block rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+                                    ประวัติ
+                                </a>
                             </li>
+                        </ul>
+                    </nav>
+
+                    <div className="min-w-0 space-y-8">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div className="relative min-w-56 flex-1">
+                                <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <input
+                                    type="search"
+                                    aria-label="ค้นหา config"
+                                    placeholder="ค้นหาจากชื่อ คำอธิบาย หรือไฟล์ที่ใช้"
+                                    value={query}
+                                    onChange={(event) => setQuery(event.target.value)}
+                                    className="h-9 w-full rounded-md border bg-background pr-3 pl-9 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                                />
+                            </div>
+                            <div role="group" aria-label="กรอง config" className="flex flex-wrap gap-1">
+                                {filters.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        aria-pressed={filter === item.id}
+                                        onClick={() => setFilter(item.id)}
+                                        className={cn(
+                                            "h-9 rounded-md border px-3 text-sm whitespace-nowrap",
+                                            filter === item.id ? "border-primary/40 bg-accent font-medium text-accent-foreground" : "bg-background text-muted-foreground hover:text-foreground"
+                                        )}
+                                    >
+                                        {item.label} <span className="tabular-nums">{count(item.id)}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {groups.length === 0 ? <p className="rounded-lg border bg-background p-6 text-center text-sm text-muted-foreground">ไม่มี config ที่ตรงกับการค้นหา</p> : null}
+
+                        {groups.map((group) => (
+                            <section key={group.id} id={`group-${group.id}`} className="scroll-mt-20 space-y-2">
+                                <div>
+                                    <h2 className="text-base font-semibold">{group.label}</h2>
+                                    {group.description ? <p className="text-sm text-muted-foreground">{group.description}</p> : null}
+                                </div>
+                                <ul className="divide-y rounded-lg border bg-background">
+                                    {group.entries.map((entry) => (
+                                        <ConfigRow key={entry.key} entry={entry} onChanged={reload} />
+                                    ))}
+                                </ul>
+                            </section>
                         ))}
-                    </ul>
-                )}
-            </section>
+
+                        <section id="history" className="scroll-mt-20 space-y-2">
+                            <div>
+                                <h2 className="text-base font-semibold">ประวัติการแก้ไขและการดู secret</h2>
+                                <p className="text-sm text-muted-foreground">เก็บว่าใครทำอะไรเมื่อไร ไม่เก็บตัวค่า</p>
+                            </div>
+                            <AuditList rows={audit} />
+                        </section>
+                    </div>
+                </div>
+            ) : null}
         </div>
-    );
-}
-
-function ConfigRow({ entry, onChanged }: { entry: ConfigEntry; onChanged: () => Promise<void> }) {
-    const [editing, setEditing] = useState(false);
-    const [value, setValue] = useState("");
-    const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
-
-    function startEdit() {
-        // Secrets are write-only: the field starts empty, never with the old value.
-        setValue(entry.secret ? "" : entry.value ?? "");
-        setMessage(null);
-        setEditing(true);
-    }
-
-    async function run(action: () => Promise<void>) {
-        setBusy(true);
-        setMessage(null);
-        try {
-            await action();
-        } catch (err) {
-            setMessage({ tone: "error", text: (err as Error).message });
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    const save = () =>
-        run(async () => {
-            const res = await adminFetch<{ state: "applied" | "pending" }>(`configs/${entry.key}`, { method: "PUT", body: { value } });
-            setEditing(false);
-            setValue("");
-            await onChanged();
-            setMessage({ tone: "ok", text: res.state === "applied" ? "บันทึกและใช้งานแล้ว" : "บันทึกแล้ว จะมีผลเมื่อ ingestion service อ่าน config รอบถัดไป" });
-        });
-
-    const test = () =>
-        run(async () => {
-            const res = await adminFetch<{ ok: boolean; message: string }>(`configs/${entry.key}/test`, { method: "POST", body: { value } });
-            setMessage({ tone: res.ok ? "ok" : "error", text: res.message });
-        });
-
-    const reset = () =>
-        run(async () => {
-            await adminFetch(`configs/${entry.key}`, { method: "DELETE" });
-            await onChanged();
-            setMessage({ tone: "ok", text: "กลับไปใช้ค่า env แล้ว" });
-        });
-
-    return (
-        <li className="space-y-2 px-3 py-3 text-sm">
-            <div className="flex flex-wrap items-start gap-3">
-                <div className="min-w-0 flex-1">
-                    <div className="font-medium">{entry.label}</div>
-                    <div className="font-mono text-xs text-muted-foreground">{entry.key}</div>
-                </div>
-                <div className="flex min-w-0 flex-col items-end gap-1 text-right">
-                    <span className="flex items-center gap-1">
-                        {entry.source ? <StatusBadge value={entry.source} /> : null}
-                        {entry.pending ? <StatusBadge value="pending" className="bg-amber-100 text-amber-800" /> : null}
-                    </span>
-                    <span className="max-w-xs truncate font-mono text-xs" title={entry.value ?? ""}>
-                        {entry.value ?? "-"}
-                    </span>
-                    {entry.source === "admin" ? (
-                        <span className="text-xs text-muted-foreground">
-                            env: {entry.env_value || "-"} / แก้โดย {entry.updated_by ?? "-"} {formatTime(entry.updated_at)}
-                        </span>
-                    ) : null}
-                </div>
-            </div>
-
-            {editing ? (
-                <div className="flex flex-wrap items-center gap-2">
-                    <input
-                        type={entry.secret ? "password" : "text"}
-                        autoComplete="off"
-                        placeholder={entry.secret ? "ใส่ค่าใหม่ (ค่าเดิมจะไม่แสดง)" : entry.env_value ?? ""}
-                        value={value}
-                        onChange={(event) => setValue(event.target.value)}
-                        className="h-8 min-w-0 flex-1 rounded-md border bg-background px-2 font-mono text-sm"
-                    />
-                    <Button size="sm" variant="outline" disabled={busy || !value} onClick={test}>
-                        Test
-                    </Button>
-                    <Button size="sm" disabled={busy || !value} onClick={save}>
-                        Save
-                    </Button>
-                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
-                        ยกเลิก
-                    </Button>
-                </div>
-            ) : (
-                <div className="flex gap-2">
-                    <Button size="xs" variant="outline" onClick={startEdit}>
-                        Edit
-                    </Button>
-                    {entry.source === "admin" ? (
-                        <Button size="xs" variant="ghost" disabled={busy} onClick={reset}>
-                            Reset to env
-                        </Button>
-                    ) : null}
-                </div>
-            )}
-
-            {message ? <p className={message.tone === "ok" ? "text-xs text-emerald-700" : "text-xs text-red-700"}>{message.text}</p> : null}
-        </li>
     );
 }

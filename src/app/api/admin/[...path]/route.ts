@@ -21,7 +21,8 @@ const ALLOWED = [
     /^configs$/,
     /^configs\/audit$/,
     /^configs\/[A-Z_]{2,64}$/,
-    /^configs\/[A-Z_]{2,64}\/test$/
+    /^configs\/[A-Z_]{2,64}\/test$/,
+    /^configs\/[A-Z_]{2,64}\/reveal$/
 ];
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...path]">) {
@@ -65,7 +66,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
     }
 
     const payload = await res.json().catch(() => null);
-    return NextResponse.json(payload, { status: res.status });
+    // Some answers carry a revealed secret: nothing may keep a copy.
+    return NextResponse.json(payload, { status: res.status, headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = forward;
