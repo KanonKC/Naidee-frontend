@@ -11,46 +11,50 @@ export function usePoll<T>(load: () => Promise<T>, isBusy: (data: T) => boolean,
     const [data, setData] = useState<T | null>(null);
     const [error, setError] = useState<string | null>(null);
     const loadRef = useRef(load);
-    const busyRef = useRef(isBusy);
     useEffect(() => {
         loadRef.current = load;
-        busyRef.current = isBusy;
     });
 
     const refresh = useCallback(async () => {
         try {
-            const next = await loadRef.current();
-            setData(next);
+            setData(await loadRef.current());
             setError(null);
-            return next;
         } catch (err) {
             setError((err as Error).message);
-            return null;
         }
     }, []);
 
     useEffect(() => {
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        let stopped = false;
-
-        const tick = async () => {
-            const next = document.hidden ? null : await refresh();
-            if (stopped) return;
-            const delay = next && busyRef.current(next) ? fastMs : slowMs;
-            timer = setTimeout(tick, delay);
-        };
-        void tick();
-
+        // From a timer, not the effect body: the first load is just an immediate tick.
+        const first = setTimeout(() => void refresh(), 0);
         const onVisible = () => {
             if (!document.hidden) void refresh();
         };
         document.addEventListener("visibilitychange", onVisible);
         return () => {
-            stopped = true;
-            if (timer) clearTimeout(timer);
+            clearTimeout(first);
             document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [refresh, fastMs, slowMs]);
+    }, [refresh]);
+
+    // Keyed on busy so that a run started by a button switches to the fast pace
+    // at once, instead of after the slow timer that was already ticking.
+    const delay = data !== null && isBusy(data) ? fastMs : slowMs;
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout>;
+        let stopped = false;
+        const schedule = () => {
+            timer = setTimeout(async () => {
+                if (!document.hidden) await refresh();
+                if (!stopped) schedule();
+            }, delay);
+        };
+        schedule();
+        return () => {
+            stopped = true;
+            clearTimeout(timer);
+        };
+    }, [refresh, delay]);
 
     return { data, error, refresh };
 }
