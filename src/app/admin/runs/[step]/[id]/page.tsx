@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { Counters } from "@/components/admin/runs-table";
 import { RunLlmCalls } from "@/components/admin/llm-calls";
 import { LogValue } from "@/components/admin/json-view";
-import { formatDuration, formatTime } from "@/components/admin/format";
+import { formatDuration, formatTime, ROUTER_LABEL } from "@/components/admin/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface RunDetail {
@@ -53,6 +53,7 @@ export default function AdminRunPage({ params }: PageProps<"/admin/runs/[step]/[
                     <Field label="ใช้เวลา" value={formatDuration(run.duration_ms)} />
                     <Field label="สั่งโดย" value={run.trigger === "cron" ? "cron" : run.triggered_by ?? "manual"} />
                     {run.batch_id ? <Field label="Batch" value={run.batch_id} /> : null}
+                    {run.router ? <Field label="วิธีคำนวณ" value={ROUTER_LABEL[run.router] ?? run.router} /> : null}
                     <div className="sm:col-span-2 lg:col-span-3">
                         <div className="text-xs text-muted-foreground">ผลลัพธ์</div>
                         <Counters counters={run.counters} />

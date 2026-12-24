@@ -39,5 +39,14 @@ export const COUNTER_LABEL: Record<string, string> = {
     posts_failed: "failed",
     events_found: "events found",
     events_geocoded: "geocoded",
-    stations_fetched: "stations"
+    stations_fetched: "stations",
+    venues_updated: "venues updated",
+    venues_failed: "failed",
+    venues_with_station: "near a station"
+};
+
+/** How the walking times of a run were worked out. */
+export const ROUTER_LABEL: Record<string, string> = {
+    osrm: "OSRM (เส้นทางเดินจริง)",
+    haversine: "ประมาณจากระยะเส้นตรง (ไม่ได้ตั้ง OSRM_BASE_URL)"
 };
