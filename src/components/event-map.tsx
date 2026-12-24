@@ -14,6 +14,7 @@ import {
     createVenueIcon,
     venueIconUrl
 } from "@/components/naidee/map-pin-icon";
+import { RAIL_VISIBLE_BY_DEFAULT, RailLayer, RailToggle } from "@/components/naidee/rail-layer";
 import { primaryCategory } from "@/lib/categories";
 import type { LatLng } from "@/lib/geo";
 
@@ -224,6 +225,7 @@ interface EventMapProps {
 
 export default function EventMap({ events, selectedVenueId, onSelectVenue, onMapClick, userLocation, onLocated, locateBottomOffset, autoLocate }: EventMapProps) {
     const venueGroups = groupByVenue(events);
+    const [showRail, setShowRail] = useState(RAIL_VISIBLE_BY_DEFAULT);
 
     return (
         <MapContainer center={BANGKOK_CENTER} zoom={13} scrollWheelZoom zoomControl={false} className="h-full w-full">
@@ -231,6 +233,7 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
+            {showRail && <RailLayer />}
             {venueGroups.map((group) => {
                 const selected = group.venueId === selectedVenueId;
                 const icon = group.markerIconUrl
@@ -248,6 +251,7 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
                 );
             })}
             <LocateControl userLocation={userLocation} onLocated={onLocated} bottomOffset={locateBottomOffset} autoLocate={autoLocate} />
+            <RailToggle active={showRail} onToggle={() => setShowRail((v) => !v)} bottomOffset={locateBottomOffset ?? "1rem"} />
             <FitBounds groups={venueGroups} />
             <PanToSelection groups={venueGroups} selectedVenueId={selectedVenueId} />
             <MapClickHandler onMapClick={onMapClick} />
