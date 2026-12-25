@@ -6,12 +6,11 @@ import {
 	CalendarIcon,
 	ClockIcon,
 	MapPinIcon,
-	TrainFrontIcon,
 	TicketIcon,
 } from "lucide-react";
 import { getEvent } from "@/lib/api";
 import { EventDetail } from "@/lib/types";
-import { nearestStationLabel } from "@/lib/transit";
+import { nearbyStations } from "@/lib/nearby-stations";
 import {
 	categoryColorVar,
 	categorySoftVar,
@@ -24,6 +23,7 @@ import {
 	formatEndCountdown,
 	EventCountdownKind,
 } from "@/lib/date-filter";
+import { NearbyStations } from "@/components/naidee/nearby-stations";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -156,6 +156,7 @@ export function EventDetailContent({
 				now,
 			))
 		: null;
+	const stationLines = event ? nearbyStations(event) : [];
 	const isInstagramLink = !event?.registration_url && !!event?.permalink;
 
 	return (
@@ -268,12 +269,10 @@ export function EventDetailContent({
 									</div>
 								)}
 							</InfoRow>
-							{nearestStationLabel(event) && (
-								<InfoRow icon={<TrainFrontIcon className="size-5" />}>
-									{nearestStationLabel(event)}
-								</InfoRow>
-							)}
 						</div>
+						{stationLines.length > 0 && (
+							<NearbyStations key={event.id} lines={stationLines} />
+						)}
 						{(event.registration_url || event.permalink) && (
 							<Button
 								className="mt-3 h-12 w-full gap-2 rounded-full text-base font-semibold"

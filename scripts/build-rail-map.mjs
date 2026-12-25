@@ -4,7 +4,7 @@
  *   node scripts/build-rail-map.mjs
  *
  * Track shapes and station positions come from OpenStreetMap (ODbL, credited on
- * the map). Station names, codes and order come from scripts/rail-stations.json,
+ * the map). Station names, codes and order come from src/lib/rail-stations.json,
  * which was taken from https://transit.source.in.th/. The build stops when the
  * two disagree, so a renamed or newly opened station is noticed instead of
  * silently ending up with the wrong code.
@@ -84,7 +84,7 @@ function meters([lngA, latA], [lngB, latB]) {
     return 6371000 * Math.hypot(x, (latB - latA) * k);
 }
 
-const official = JSON.parse(await readFile(new URL("scripts/rail-stations.json", root), "utf8"));
+const official = JSON.parse(await readFile(new URL("src/lib/rail-stations.json", root), "utf8"));
 const problems = [];
 const lines = [];
 const stations = [];
