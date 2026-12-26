@@ -11,6 +11,17 @@ export function formatTime(iso: string | null | undefined): string {
     return iso ? dateTime.format(new Date(iso)) : "-";
 }
 
+const dateTimeWithYear = new Intl.DateTimeFormat("th-TH", {
+    timeZone: "Asia/Bangkok",
+    dateStyle: "medium",
+    timeStyle: "short"
+});
+
+/** With the year, for dates that can be long ago. */
+export function formatDateTime(iso: string): string {
+    return dateTimeWithYear.format(new Date(iso));
+}
+
 export function formatDuration(ms: number): string {
     if (ms < 1000) return `${ms} ms`;
     const seconds = Math.round(ms / 1000);
