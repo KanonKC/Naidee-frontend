@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { DateRange as DayPickerRange } from "react-day-picker";
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, RouteIcon } from "lucide-react";
+import Link from "next/link";
 import { listEvents } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
 import { FilterBar } from "@/components/naidee/filter-bar";
@@ -326,6 +327,16 @@ export default function Home() {
             >
                 ไหนดี
             </div>
+
+            {pinSheetTop >= 100 && !searchOpen && (
+                <Link
+                    href="/trip"
+                    className="absolute bottom-4 left-3 z-30 flex h-12 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-white"
+                    style={{ background: "var(--primary)", boxShadow: "var(--shadow-float)" }}
+                >
+                    <RouteIcon className="size-5" /> วางแผนทริป 1 วัน
+                </Link>
+            )}
 
             <div className="absolute top-3 right-3 left-3 z-30 lg:hidden">
                 <FilterBar
