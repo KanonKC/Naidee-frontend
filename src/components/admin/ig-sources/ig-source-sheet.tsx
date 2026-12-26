@@ -11,13 +11,105 @@ import { formatDateTime, formatRelative } from "@/components/admin/format";
 const FIELD =
     "h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-red-500";
 
-export function IgSourceSheet({ source, onClose, onChanged }: { source: IgSource | null; onClose: () => void; onChanged: () => void }) {
+const USERNAME_RULE = "ใช้ได้เฉพาะ a-z, 0-9, จุด และขีดล่าง ไม่เกิน 30 ตัว";
+
+/** Edits `source`, or adds a new one when it is "new". */
+export function IgSourceSheet({ source, onClose, onChanged, onCreated }: { source: IgSource | "new" | null; onClose: () => void; onChanged: () => void; onCreated: (source: IgSource) => void }) {
     return (
         <Sheet open={source !== null} onOpenChange={(open) => !open && onClose()}>
             <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
-                {source ? <SourceEditor key={source.id} source={source} onChanged={onChanged} /> : null}
+                {source === "new" ? <SourceCreator onCreated={onCreated} /> : source ? <SourceEditor key={source.id} source={source} onChanged={onChanged} /> : null}
             </SheetContent>
         </Sheet>
+    );
+}
+
+function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void }) {
+    const [form, setForm] = useState({ username: "", display_name: "", is_active: true });
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const set = (change: Partial<typeof form>) => {
+        setError(null);
+        setForm((current) => ({ ...current, ...change }));
+    };
+
+    const username = normalizeIgUsername(form.username);
+    const valid = isIgUsername(username);
+    const badUsername = form.username.trim() !== "" && !valid;
+
+    async function add() {
+        setBusy(true);
+        setError(null);
+        try {
+            const body = { username, display_name: form.display_name.trim() || null, is_active: form.is_active };
+            const { data } = await adminFetch<{ data: IgSource }>("ig-sources", { method: "POST", body });
+            onCreated(data);
+        } catch (err) {
+            setError((err as Error).message);
+            setBusy(false);
+        }
+    }
+
+    return (
+        <>
+            <SheetHeader className="border-b pr-12">
+                <SheetTitle>เพิ่ม IG source</SheetTitle>
+                <SheetDescription>ต้องเป็นบัญชี Business หรือ Creator ระบบจะรู้ว่าดึงได้จริงไหมเมื่อ ingest รอบถัดไป</SheetDescription>
+            </SheetHeader>
+
+            <form
+                id="ig-source-form"
+                className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    if (!busy && valid) void add();
+                }}
+            >
+                <label className="block space-y-1.5">
+                    <span className="block text-sm font-medium">Username</span>
+                    <input
+                        value={form.username}
+                        onChange={(event) => set({ username: event.target.value })}
+                        aria-invalid={badUsername}
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        maxLength={255}
+                        placeholder="bacc_bangkok"
+                        className={FIELD}
+                    />
+                    {badUsername ? (
+                        <span className="block text-xs text-red-700">{USERNAME_RULE}</span>
+                    ) : (
+                        <span className="block text-xs text-muted-foreground">{valid && username !== form.username ? `จะบันทึกเป็น @${username}` : "วางลิงก์โปรไฟล์ได้เลย"}</span>
+                    )}
+                </label>
+
+                <label className="block space-y-1.5">
+                    <span className="block text-sm font-medium">ชื่อที่แสดง (ไม่ใส่ก็ได้)</span>
+                    <input value={form.display_name} onChange={(event) => set({ display_name: event.target.value })} maxLength={255} className={FIELD} />
+                </label>
+
+                <label className="flex items-start gap-3 rounded-md border p-3">
+                    <input type="checkbox" checked={form.is_active} onChange={(event) => set({ is_active: event.target.checked })} className="mt-0.5 size-4 accent-primary" />
+                    <span className="space-y-0.5">
+                        <span className="block text-sm font-medium">เปิดใช้งาน</span>
+                        <span className="block text-xs text-muted-foreground">{form.is_active ? "เริ่มดึงโพสต์ตั้งแต่ ingest รอบถัดไป" : "เพิ่มไว้ก่อน ยังไม่ดึงโพสต์"}</span>
+                    </span>
+                </label>
+            </form>
+
+            <div className="flex items-center gap-3 border-t p-4">
+                <Button type="submit" form="ig-source-form" size="lg" disabled={busy || !valid}>
+                    {busy ? "กำลังเพิ่ม..." : "เพิ่ม"}
+                </Button>
+                {error ? (
+                    <p role="alert" className="min-w-0 text-sm break-words text-red-700">
+                        {error}
+                    </p>
+                ) : null}
+            </div>
+        </>
     );
 }
 
@@ -93,7 +185,7 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
                             {renamed ? `จะบันทึกเป็น @${username} โพสต์เดิม ${source.post_count} โพสต์ยังอยู่กับบัญชีนี้` : "วางลิงก์โปรไฟล์ได้เลย ต้องเป็นบัญชี Business หรือ Creator"}
                         </span>
                     ) : (
-                        <span className="block text-xs text-red-700">ใช้ได้เฉพาะ a-z, 0-9, จุด และขีดล่าง ไม่เกิน 30 ตัว</span>
+                        <span className="block text-xs text-red-700">{USERNAME_RULE}</span>
                     )}
                 </label>
 
