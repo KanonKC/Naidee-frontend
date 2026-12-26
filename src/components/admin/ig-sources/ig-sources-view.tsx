@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { SearchIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch } from "@/lib/admin/api";
 import { hasProblem, matchesIgSource, type IgSource } from "@/lib/admin/ig-sources";
@@ -21,6 +22,7 @@ export function IgSourcesView() {
     const [error, setError] = useState<string | null>(null);
     const [query, setQuery] = useState("");
     const [filterId, setFilterId] = useState("all");
+    /** A source id, or "new" while adding one. */
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [version, setVersion] = useState(0);
     const reload = useCallback(() => setVersion((current) => current + 1), []);
@@ -44,9 +46,16 @@ export function IgSourcesView() {
 
     return (
         <div className="space-y-5">
-            <div>
-                <h1 className="text-xl font-semibold">IG Sources</h1>
-                <p className="text-sm text-muted-foreground">บัญชี Instagram ที่ระบบดึงโพสต์มา ดึงเฉพาะบัญชีที่เปิดอยู่ ถ้าดึงไม่สำเร็จติดกันหลายรอบระบบจะปิดบัญชีนั้นให้เอง</p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 basis-72">
+                    <h1 className="text-xl font-semibold">IG Sources</h1>
+                    <p className="text-sm text-muted-foreground">บัญชี Instagram ที่ระบบดึงโพสต์มา ดึงเฉพาะบัญชีที่เปิดอยู่ ถ้าดึงไม่สำเร็จติดกันหลายรอบระบบจะปิดบัญชีนั้นให้เอง</p>
+                </div>
+                {sources ? (
+                    <Button size="lg" onClick={() => setSelectedId("new")}>
+                        <PlusIcon /> เพิ่ม source
+                    </Button>
+                ) : null}
             </div>
 
             {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
@@ -102,7 +111,19 @@ export function IgSourcesView() {
                         </ul>
                     )}
 
-                    <IgSourceSheet source={sources.find((source) => source.id === selectedId) ?? null} onClose={() => setSelectedId(null)} onChanged={reload} />
+                    <IgSourceSheet
+                        source={selectedId === "new" ? "new" : sources.find((source) => source.id === selectedId) ?? null}
+                        onClose={() => setSelectedId(null)}
+                        onChanged={reload}
+                        onCreated={(created) => {
+                            // Into the list at once, so it shows without waiting for the reload.
+                            setSources((current) => [...(current ?? []), created].sort((a, b) => a.username.localeCompare(b.username)));
+                            setQuery("");
+                            setFilterId("all");
+                            setSelectedId(null);
+                            reload();
+                        }}
+                    />
                 </>
             ) : null}
         </div>
