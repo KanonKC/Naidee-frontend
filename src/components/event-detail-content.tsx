@@ -25,6 +25,7 @@ import {
 } from "@/lib/date-filter";
 import { NearbyStations } from "@/components/naidee/nearby-stations";
 import { Button } from "@/components/ui/button";
+import { AddToTripButton } from "@/components/day-trip/add-to-trip-button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function CountdownBadge({
@@ -294,6 +295,7 @@ export function EventDetailContent({
 									: "ดูโพสต์ต้นทางบน Instagram"}
 							</Button>
 						)}
+						<AddToTripButton eventId={event.id} />
 					</>
 				)}
 			</div>
