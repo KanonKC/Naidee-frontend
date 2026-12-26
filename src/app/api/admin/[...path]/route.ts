@@ -17,6 +17,9 @@ const ALLOWED = [
     /^runs\/(ingestion|filter|processing|transit|walking)\/\d+$/,
     /^runs\/(filter|processing)\/\d+\/llm-calls$/,
     /^posts\/\d+$/,
+    /^venues$/,
+    /^venues\/merge$/,
+    /^venues\/\d+\/aliases\/\d+$/,
     /^prompts\/[0-9a-f]{8,64}$/,
     /^configs$/,
     /^configs\/audit$/,
@@ -73,4 +76,5 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/admin/[...p
 export const GET = forward;
 export const POST = forward;
 export const PUT = forward;
+export const PATCH = forward;
 export const DELETE = forward;
