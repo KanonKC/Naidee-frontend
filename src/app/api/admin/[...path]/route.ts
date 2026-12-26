@@ -20,6 +20,8 @@ const ALLOWED = [
     /^venues$/,
     /^venues\/merge$/,
     /^venues\/\d+\/aliases\/\d+$/,
+    /^ig-sources$/,
+    /^ig-sources\/\d+$/,
     /^prompts\/[0-9a-f]{8,64}$/,
     /^configs$/,
     /^configs\/audit$/,
