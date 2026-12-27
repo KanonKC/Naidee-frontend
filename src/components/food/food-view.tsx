@@ -26,7 +26,6 @@ const FoodMap = dynamic(() => import("@/components/food/food-map"), { ssr: false
 /** The map of restaurants and dessert shops. Like the event map, without dates. */
 export function FoodView() {
     const [places, setPlaces] = useState<FoodPlace[]>([]);
-    const [isSample, setIsSample] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [reloadToken, setReloadToken] = useState(0);
@@ -51,9 +50,7 @@ export function FoodView() {
         let cancelled = false;
         listFoodPlaces()
             .then((result) => {
-                if (cancelled) return;
-                setPlaces(result.places);
-                setIsSample(result.isSample);
+                if (!cancelled) setPlaces(result);
             })
             .catch((err) => {
                 if (!cancelled) setError(err instanceof Error ? err.message : "โหลดข้อมูลไม่สำเร็จ");
@@ -232,7 +229,13 @@ export function FoodView() {
                     onSearchOpen={() => setSearchOpen(true)}
                     onCategoryOpen={() => setCategorySheetOpen(true)}
                 />
-                {isSample && <SampleNotice />}
+                {!loading && filteredPlaces.length === 0 && (
+                    <MapNotice
+                        text={error ?? (hasActiveFilters ? "ยังไม่เจอร้านที่ตรงกับตัวกรอง" : "ยังไม่มีร้านบนแผนที่ แวะมาดูใหม่เร็ว ๆ นี้นะ")}
+                        actionLabel={error ? "ลองใหม่" : hasActiveFilters ? "ล้างตัวกรอง" : undefined}
+                        onAction={error ? retryLoad : clearAllFilters}
+                    />
+                )}
             </div>
 
             {!searchOpen && selectedGroupId && selectedPlaces.length > 0 && (
@@ -265,7 +268,6 @@ export function FoodView() {
             >
                 <div className="flex flex-col gap-2.5 p-4 pb-1.5">
                     <FoodFilterBar {...filters} wrapCategories />
-                    {isSample && <SampleNotice />}
                 </div>
                 {selectedPlaces.length > 0 ? (
                     <>
@@ -370,13 +372,24 @@ function CountLine({
     );
 }
 
-function SampleNotice() {
+/** Says why the map has no pins, on mobile where the list is not on screen. */
+function MapNotice({ text, actionLabel, onAction }: { text: string; actionLabel?: string; onAction: () => void }) {
     return (
         <div
-            className="mt-1 w-fit rounded-full px-3 py-1 text-[12px] font-semibold"
-            style={{ background: "var(--naidee-yellow-100)", color: "var(--naidee-stone-800)" }}
+            role="status"
+            className="mt-2 flex items-center justify-between gap-3 rounded-[20px] bg-card px-4 py-3 text-[14px] shadow-[var(--shadow-float)]"
         >
-            ข้อมูลตัวอย่างจากรอบทดลอง
+            <span>{text}</span>
+            {actionLabel && (
+                <button
+                    type="button"
+                    onClick={onAction}
+                    className="shrink-0 font-semibold"
+                    style={{ color: "var(--primary)" }}
+                >
+                    {actionLabel}
+                </button>
+            )}
         </div>
     );
 }

@@ -7,17 +7,14 @@ export interface EventFilters {
     nearTransit?: boolean;
 }
 
-async function fetchBody(path: string) {
+async function apiFetch<T>(path: string): Promise<T> {
     const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.message ?? `Request failed with status ${res.status}`);
     }
-    return res.json();
-}
-
-async function apiFetch<T>(path: string): Promise<T> {
-    return (await fetchBody(path)).data as T;
+    const body = await res.json();
+    return body.data as T;
 }
 
 export function listEvents(filters: EventFilters): Promise<EventSummary[]> {
@@ -38,10 +35,8 @@ export function getMapConfig(): Promise<MapConfig> {
     return apiFetch<MapConfig>("/api/map-config");
 }
 
-/** `isSample` is true only outside production, while core-api has no food places yet. */
-export async function listFoodPlaces(): Promise<{ places: FoodPlace[]; isSample: boolean }> {
-    const body = await fetchBody("/api/food-places");
-    return { places: body.data, isSample: body.sample === true };
+export function listFoodPlaces(): Promise<FoodPlace[]> {
+    return apiFetch<FoodPlace[]>("/api/food-places");
 }
 
 export function getFoodPlace(id: string): Promise<FoodPlaceDetail> {
