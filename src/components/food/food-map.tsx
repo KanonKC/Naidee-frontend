@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { PinMap, type PinGroup, type PinMapProps } from "@/components/pin-map";
+import { venueIconUrl } from "@/components/naidee/map-pin-icon";
 import { primaryCategory } from "@/lib/categories";
 import { placeGroupId } from "@/lib/food/places";
 import type { FoodPlace } from "@/lib/types";
@@ -12,7 +13,8 @@ function groupBySpot(places: FoodPlace[]): PinGroup[] {
         const id = placeGroupId(place);
         let group = groups.get(id);
         if (!group) {
-            group = { id, lat: place.lat, lng: place.lng, markerIconUrl: null, categories: [], items: [] };
+            const { lat, lng } = place.venue ?? place;
+            group = { id, lat, lng, markerIconUrl: venueIconUrl(place.venue?.marker_icon), categories: [], items: [] };
             groups.set(id, group);
         }
         const category = primaryCategory(place.categories);

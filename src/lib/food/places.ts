@@ -1,15 +1,20 @@
 import type { FoodPlace } from "@/lib/types";
 import { stationName } from "@/lib/transit";
 
-/** Shops in one mall have the same coordinates, so they share a pin with this id. */
+/**
+ * The pin a shop is under. Shops in a venue with a sticker share the sticker, and
+ * other shops in one mall have the same coordinates.
+ */
 export function placeGroupId(place: FoodPlace): string {
+    if (place.venue) return `venue-${place.venue.id}`;
     return `${place.lat.toFixed(5)},${place.lng.toFixed(5)}`;
 }
 
-/** The mall or branch that all of these places are at, or null when they differ. */
+/** The mall or branch that all of these places are at, or null when they have none in common. */
 export function sharedPlaceName(places: FoodPlace[]): string | null {
     const branch = places[0]?.branch;
-    return branch && places.every((p) => p.branch === branch) ? branch : null;
+    if (branch && places.every((p) => p.branch === branch)) return branch;
+    return places[0]?.venue?.name ?? null;
 }
 
 /** Everything the search box looks in, in lower case. */
