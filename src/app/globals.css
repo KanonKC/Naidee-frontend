@@ -186,21 +186,21 @@
   }
 }
 
-/* Map pins: a small bounce on mouse hover. Leaflet positions the outer marker with
-   `transform`, and that element stays still so the hover area does not move. The inner
-   element uses `translate`/`scale`, which add to the inline `transform` of a selected pin.
-   Draggable pins (admin) are left out. */
-@keyframes naidee-pin-bounce {
-  0%, 100% { translate: 0 0; scale: 1 1; }
-  15% { translate: 0 0; scale: 1.08 0.9; }
-  40% { translate: 0 -8px; scale: 0.97 1.05; }
-  62% { translate: 0 0; scale: 1.04 0.95; }
-  80% { translate: 0 -3px; scale: 1 1; }
+/* Map pins: the circle grows slightly on mouse hover while the pointed tip stays put.
+   `scale` goes on an inner element because Leaflet positions the marker root with
+   `transform`. Draggable pins (admin) are left out. */
+.naidee-pin-grow {
+  transform-origin: 50% 100%;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .naidee-pin-bounce.leaflet-interactive:not(.leaflet-marker-draggable):hover > div {
-    transform-origin: 50% 100%;
-    animation: naidee-pin-bounce 550ms ease-in-out;
+@media (hover: hover) {
+  .naidee-pin.leaflet-interactive:not(.leaflet-marker-draggable):hover .naidee-pin-grow {
+    scale: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .naidee-pin-grow {
+    transition: scale var(--duration-base) var(--ease-out);
   }
 }
