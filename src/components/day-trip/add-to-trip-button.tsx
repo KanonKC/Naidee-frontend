@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckIcon, RouteIcon } from "lucide-react";
-import { MAX_STOPS, tripStorage } from "@/lib/day-trip";
+import { MAX_STOPS, tripStorage, useDayTripEnabled } from "@/lib/day-trip";
 import { Button } from "@/components/ui/button";
 
 /** On an event's detail: put it in the Day Trip being planned in this browser. */
 export function AddToTripButton({ eventId }: { eventId: string }) {
     const pathname = usePathname();
+    const enabled = useDayTripEnabled();
     const [state, setState] = useState<"idle" | "added" | "full">("idle");
 
     useEffect(() => {
@@ -19,7 +20,7 @@ export function AddToTripButton({ eventId }: { eventId: string }) {
     }, [eventId]);
 
     // The planner has its own add buttons.
-    if (pathname?.startsWith("/trip")) return null;
+    if (pathname?.startsWith("/trip") || !enabled) return null;
 
     if (state === "added") {
         return (
