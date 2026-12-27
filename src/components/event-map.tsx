@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -18,6 +18,8 @@ import {
     createUserLocationIcon,
     createVenueIcon,
     DEFAULT_VENUE_ICON_SIZE,
+    PHOTO_PIN_CLOSE_MS,
+    setPhotoPinClosing,
     setPhotoPinImage,
     venueIconSize,
     venueIconUrl
@@ -96,20 +98,27 @@ function venueMarkerIcon(group: VenueGroup, selected: boolean, iconSize: number)
 function VenueMarker({
     group,
     selected,
+    closing,
     selectedEventId,
     iconSize,
-    onSelect
+    onSelect,
+    onClosed
 }: {
     group: VenueGroup;
     selected: boolean;
+    /** Was selected until now, and is shrinking back to its normal pin. */
+    closing: boolean;
     /** The event whose image the selected pin shows. Falls back to the venue's first. */
     selectedEventId?: string | null;
     iconSize: number;
     onSelect?: (venueId: string) => void;
+    onClosed: (venueId: string) => void;
 }) {
     const markerRef = useRef<L.Marker>(null);
     // A new icon replaces the marker's HTML, which would replay the selected pin's animation.
-    const icon = useMemo(() => venueMarkerIcon(group, selected, iconSize), [group, selected, iconSize]);
+    // A closing pin therefore keeps its icon until it has shrunk.
+    const expanded = selected || (closing && !group.markerIconUrl);
+    const icon = useMemo(() => venueMarkerIcon(group, expanded, iconSize), [group, expanded, iconSize]);
     const options = { eventCount: group.events.length, eventCategories: group.categories };
     const shownEvent = group.events.find((event) => event.id === selectedEventId) ?? group.events[0];
     const imageUrl = shownEvent.thumbnail_url;
@@ -119,12 +128,27 @@ function VenueMarker({
         if (selected && element) setPhotoPinImage(element, imageUrl);
     }, [selected, imageUrl, icon]);
 
+    useEffect(() => {
+        const element = markerRef.current?.getElement();
+        if (element) setPhotoPinClosing(element, closing);
+    }, [closing, icon]);
+
+    useEffect(() => {
+        if (!closing) return;
+        const timer = window.setTimeout(() => onClosed(group.venueId), PHOTO_PIN_CLOSE_MS);
+        return () => {
+            window.clearTimeout(timer);
+            // Also when a filter removes the pin midway, so it does not come back still closing.
+            onClosed(group.venueId);
+        };
+    }, [closing, group.venueId, onClosed]);
+
     return (
         <Marker
             ref={markerRef}
             position={[group.lat, group.lng]}
             icon={icon}
-            zIndexOffset={selected ? 1000 : 0}
+            zIndexOffset={selected ? 1000 : expanded ? 900 : 0}
             eventHandlers={{ click: () => onSelect?.(group.venueId) }}
             {...options}
         />
@@ -316,9 +340,22 @@ export default function EventMap({ events, selectedVenueId, selectedEventId, onS
         };
     }, []);
 
-    // Stickers are landmarks, so they stay visible at every zoom. The selected pin must not vanish into a group.
+    const [closingVenueIds, setClosingVenueIds] = useState<string[]>([]);
+    const [lastSelectedVenueId, setLastSelectedVenueId] = useState(selectedVenueId);
+    if (selectedVenueId !== lastSelectedVenueId) {
+        setLastSelectedVenueId(selectedVenueId);
+        const closing = closingVenueIds.filter((id) => id !== selectedVenueId && id !== lastSelectedVenueId);
+        setClosingVenueIds(lastSelectedVenueId ? [...closing, lastSelectedVenueId] : closing);
+    }
+    const handleClosed = useCallback(
+        (venueId: string) => setClosingVenueIds((ids) => (ids.includes(venueId) ? ids.filter((id) => id !== venueId) : ids)),
+        []
+    );
+
+    // Stickers are landmarks, so they stay visible at every zoom. The selected pin must not vanish into a group,
+    // and it only joins one again after it has shrunk back.
     function standsAlone(group: VenueGroup): boolean {
-        return group.markerIconUrl !== null || group.venueId === selectedVenueId;
+        return group.markerIconUrl !== null || group.venueId === selectedVenueId || closingVenueIds.includes(group.venueId);
     }
 
     function renderVenue(group: VenueGroup) {
@@ -328,9 +365,11 @@ export default function EventMap({ events, selectedVenueId, selectedEventId, onS
                 key={`${group.venueId}:${group.events.length}:${group.categories.join()}`}
                 group={group}
                 selected={group.venueId === selectedVenueId}
+                closing={closingVenueIds.includes(group.venueId)}
                 selectedEventId={selectedEventId}
                 iconSize={iconSize}
                 onSelect={onSelectVenue}
+                onClosed={handleClosed}
             />
         );
     }

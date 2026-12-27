@@ -62,6 +62,8 @@ export default function Home() {
     const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
     const [pinSheetTop, setPinSheetTop] = useState(100);
     const [pinFocusEventId, setPinFocusEventId] = useState<string | null>(null);
+    // The sheet is sliding away: the pin shrinks along with it instead of after it.
+    const [sheetClosing, setSheetClosing] = useState(false);
     const [detailEventId, setDetailEventId] = useState<string | null>(null);
     const [userLocation, setUserLocation] = useState<LatLng | null>(null);
 
@@ -143,6 +145,7 @@ export default function Home() {
 
     function handleSelectVenue(venueId: string) {
         setSelectedVenueId(venueId);
+        setSheetClosing(false);
         setPinFocusEventId(null);
         requestAnimationFrame(() => scrollToVenue(venueId));
     }
@@ -154,6 +157,7 @@ export default function Home() {
         }
         setSearchOpen(false);
         setSelectedVenueId(event.venue.id);
+        setSheetClosing(false);
         setPinFocusEventId(event.id);
     }
 
@@ -318,7 +322,7 @@ export default function Home() {
             <div className="absolute inset-0 z-0">
                 <EventMap
                     events={filteredEvents}
-                    selectedVenueId={selectedVenueId}
+                    selectedVenueId={sheetClosing ? null : selectedVenueId}
                     selectedEventId={pinFocusEventId}
                     onSelectVenue={handleSelectVenue}
                     onMapClick={() => pinSheetRef.current?.requestClose()}
@@ -364,7 +368,11 @@ export default function Home() {
                     initialEventId={pinFocusEventId}
                     distanceFor={eventDistance}
                     onEventChange={setPinFocusEventId}
-                    onClose={() => setSelectedVenueId(null)}
+                    onCloseStart={() => setSheetClosing(true)}
+                    onClose={() => {
+                        setSelectedVenueId(null);
+                        setSheetClosing(false);
+                    }}
                     onTopChange={setPinSheetTop}
                 />
             )}
