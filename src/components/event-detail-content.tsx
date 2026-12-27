@@ -136,7 +136,7 @@ export function EventDetailContent({
 	const imageBroken = brokenImageId === eventId;
 	const image = imageBroken
 		? null
-		: (event?.media_url ?? event?.thumbnail_url ?? null);
+		: (event?.thumbnail_url ?? event?.media_url ?? null);
 	const category = primaryCategory(event?.categories ?? []);
 	const color = categoryColorVar(category);
 	const soft = categorySoftVar(category);
