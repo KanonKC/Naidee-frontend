@@ -230,7 +230,8 @@
 }
 
 @keyframes naidee-photo-pin-grow {
-  from { scale: var(--pin-start); }
+  /* The lift lines the small circle up with the normal pin, whose tip is longer for its size. */
+  from { scale: var(--pin-start); translate: 0 -4px; }
 }
 @keyframes naidee-photo-pin-open {
   from { scale: var(--image-start); }
@@ -238,6 +239,29 @@
 @keyframes naidee-photo-pin-swap {
   from { clip-path: circle(0%); scale: 1.3; }
   to { clip-path: circle(50%); scale: 1; }
+}
+
+/* No longer selected: the same steps backwards. The last frame matches the normal pin that
+   then replaces it. The -from values are where the opening had got to. */
+.naidee-photo-pin.is-closing {
+  scale: var(--pin-start);
+  translate: 0 -4px;
+}
+.is-closing > .naidee-photo-pin-image {
+  scale: var(--image-start);
+}
+.is-closing > .naidee-photo-pin-image > img {
+  opacity: 0;
+}
+
+@keyframes naidee-photo-pin-close {
+  from { scale: var(--pin-from); translate: 0 0; }
+}
+@keyframes naidee-photo-pin-shut {
+  from { scale: var(--image-from); }
+}
+@keyframes naidee-photo-pin-fade {
+  0%, 60% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -249,5 +273,15 @@
   }
   .naidee-photo-pin-swap {
     animation: naidee-photo-pin-swap 450ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  }
+  /* Keep the longest of these equal to PHOTO_PIN_CLOSE_MS in map-pin-icon.ts. */
+  .naidee-photo-pin.is-closing {
+    animation: naidee-photo-pin-close 450ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .is-closing > .naidee-photo-pin-image.is-loaded {
+    animation: naidee-photo-pin-shut 400ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .is-closing > .naidee-photo-pin-image > img {
+    animation: naidee-photo-pin-fade 450ms linear;
   }
 }

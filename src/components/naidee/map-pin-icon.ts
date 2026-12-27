@@ -121,6 +121,22 @@ export function setPhotoPinImage(marker: HTMLElement, url: string | null): void 
     image.src = url;
 }
 
+/** How long a photo pin takes to shrink back. Matches globals.css. */
+export const PHOTO_PIN_CLOSE_MS = 450;
+
+/** Plays the photo pin's animation backwards, or opens it again if it was closing. */
+export function setPhotoPinClosing(marker: HTMLElement, closing: boolean): void {
+    const pin = marker.querySelector<HTMLElement>(".naidee-photo-pin");
+    const image = marker.querySelector<HTMLElement>(".naidee-photo-pin-image");
+    if (!pin || !image || pin.classList.contains("is-closing") === closing) return;
+    if (closing) {
+        // It may still be opening, so shrink from its current size.
+        pin.style.setProperty("--pin-from", getComputedStyle(pin).scale);
+        pin.style.setProperty("--image-from", getComputedStyle(image).scale);
+    }
+    pin.classList.toggle("is-closing", closing);
+}
+
 const VENUE_ICON_BASE = process.env.NEXT_PUBLIC_VENUE_ICON_BASE ?? "/venue-icons/";
 // Same rule the API enforces on Venue.marker_icon. Re-checked here because the
 // value is interpolated into marker HTML.

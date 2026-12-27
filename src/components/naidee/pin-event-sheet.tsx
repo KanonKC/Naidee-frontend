@@ -25,6 +25,8 @@ interface PinEventSheetProps {
 	distanceFor: (event: EventSummary) => string | null;
 	/** Another event of the venue was picked. */
 	onEventChange?: (eventId: string) => void;
+	/** The sheet has started to slide away. onClose follows when it is gone. */
+	onCloseStart?: () => void;
 	onClose: () => void;
 	onTopChange?: (top: number) => void;
 }
@@ -37,7 +39,7 @@ export const PinEventSheet = forwardRef<
 	PinEventSheetHandle,
 	PinEventSheetProps
 >(function PinEventSheet(
-	{ venueId, venueName, events, initialEventId, distanceFor, onEventChange, onClose, onTopChange },
+	{ venueId, venueName, events, initialEventId, distanceFor, onEventChange, onCloseStart, onClose, onTopChange },
 	ref,
 ) {
 	const [expanded, setExpanded] = useState(false);
@@ -88,6 +90,7 @@ export const PinEventSheet = forwardRef<
 	function requestClose() {
 		setDragTop(null);
 		setClosing(true);
+		onCloseStart?.();
 		window.setTimeout(onClose, 300);
 	}
 
@@ -120,6 +123,7 @@ export const PinEventSheet = forwardRef<
 		setDragTop(null);
 		if (current >= CLOSE_THRESHOLD) {
 			setClosing(true);
+			onCloseStart?.();
 			window.setTimeout(onClose, 300);
 		} else if (current < HALF_TOP / 2) {
 			setExpanded(true);
