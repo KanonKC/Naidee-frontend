@@ -23,6 +23,8 @@ interface PinEventSheetProps {
 	events: EventSummary[];
 	initialEventId?: string | null;
 	distanceFor: (event: EventSummary) => string | null;
+	/** Another event of the venue was picked. */
+	onEventChange?: (eventId: string) => void;
 	onClose: () => void;
 	onTopChange?: (top: number) => void;
 }
@@ -35,7 +37,7 @@ export const PinEventSheet = forwardRef<
 	PinEventSheetHandle,
 	PinEventSheetProps
 >(function PinEventSheet(
-	{ venueId, venueName, events, initialEventId, distanceFor, onClose, onTopChange },
+	{ venueId, venueName, events, initialEventId, distanceFor, onEventChange, onClose, onTopChange },
 	ref,
 ) {
 	const [expanded, setExpanded] = useState(false);
@@ -189,6 +191,7 @@ export const PinEventSheet = forwardRef<
 									selected={selected}
 									onClick={() => {
 										setActiveEventId(event.id);
+										onEventChange?.(event.id);
 										setPickerOpen(false);
 									}}
 								/>

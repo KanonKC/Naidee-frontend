@@ -155,6 +155,11 @@ export default function Home() {
         setPinFocusEventId(event.id);
     }
 
+    function handleSidebarCardSelect(event: EventSummary) {
+        setDetailEventId(event.id);
+        if (selectedVenueId && event.venue?.id === selectedVenueId) setPinFocusEventId(event.id);
+    }
+
     function handleToggleCategory(id: string) {
         setCategories((prev) => {
             const next = new Set(prev);
@@ -312,6 +317,7 @@ export default function Home() {
                 <EventMap
                     events={filteredEvents}
                     selectedVenueId={selectedVenueId}
+                    selectedEventId={pinFocusEventId}
                     onSelectVenue={handleSelectVenue}
                     onMapClick={() => pinSheetRef.current?.requestClose()}
                     userLocation={userLocation}
@@ -355,6 +361,7 @@ export default function Home() {
                     events={selectedVenueEvents}
                     initialEventId={pinFocusEventId}
                     distanceFor={eventDistance}
+                    onEventChange={setPinFocusEventId}
                     onClose={() => setSelectedVenueId(null)}
                     onTopChange={setPinSheetTop}
                 />
@@ -368,7 +375,7 @@ export default function Home() {
                     <FilterBar {...filterBarProps} variant="sidebar" />
                 </div>
                 {countLine}
-                {gridBody((event) => setDetailEventId(event.id))}
+                {gridBody(handleSidebarCardSelect)}
             </div>
 
             <SearchOverlay open={searchOpen}>

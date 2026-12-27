@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import MarkerClusterGroup from "react-leaflet-cluster";
 import { LocateIcon, Loader2Icon } from "lucide-react";
 import { getMapConfig } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
 import {
     createPinIcon,
     createClusterIcon,
+    createMultiEventPinIcon,
+    createPhotoPinIcon,
     createUserLocationIcon,
     createVenueIcon,
     DEFAULT_VENUE_ICON_SIZE,
+    setPhotoPinImage,
     venueIconSize,
     venueIconUrl
 } from "@/components/naidee/map-pin-icon";
@@ -28,7 +33,7 @@ interface VenueGroup {
     name: string;
     lat: number;
     lng: number;
-    /** Resolved sticker URL, or null to use the default pin / cluster icon. */
+    /** Resolved sticker URL, or null to use the default pin. */
     markerIconUrl: string | null;
     category: string | null;
     categories: string[];
@@ -59,6 +64,71 @@ function groupByVenue(events: EventSummary[]): VenueGroup[] {
         }
     }
     return Array.from(groups.values());
+}
+
+/** Pins closer together than this on screen are grouped. */
+const CLUSTER_RADIUS_PX = 50;
+
+/** Extra Leaflet marker options, read back when a cluster adds up its pins. */
+interface VenueMarkerOptions extends L.MarkerOptions {
+    eventCount: number;
+    eventCategories: string[];
+}
+
+function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
+    let count = 0;
+    const categories = new Set<string>();
+    for (const marker of cluster.getAllChildMarkers()) {
+        const options = marker.options as VenueMarkerOptions;
+        count += options.eventCount;
+        options.eventCategories.forEach((category) => categories.add(category));
+    }
+    return createClusterIcon(count, [...categories]);
+}
+
+function venueMarkerIcon(group: VenueGroup, selected: boolean, iconSize: number): L.DivIcon {
+    const count = group.events.length;
+    if (group.markerIconUrl) return createVenueIcon(group.markerIconUrl, group.categories, selected, count, iconSize);
+    if (selected) return createPhotoPinIcon(group.categories, count);
+    return count > 1 ? createMultiEventPinIcon(count, group.categories) : createPinIcon(group.category, false);
+}
+
+function VenueMarker({
+    group,
+    selected,
+    selectedEventId,
+    iconSize,
+    onSelect
+}: {
+    group: VenueGroup;
+    selected: boolean;
+    /** The event whose image the selected pin shows. Falls back to the venue's first. */
+    selectedEventId?: string | null;
+    iconSize: number;
+    onSelect?: (venueId: string) => void;
+}) {
+    const markerRef = useRef<L.Marker>(null);
+    // A new icon replaces the marker's HTML, which would replay the selected pin's animation.
+    const icon = useMemo(() => venueMarkerIcon(group, selected, iconSize), [group, selected, iconSize]);
+    const options = { eventCount: group.events.length, eventCategories: group.categories };
+    const shownEvent = group.events.find((event) => event.id === selectedEventId) ?? group.events[0];
+    const imageUrl = shownEvent.thumbnail_url;
+
+    useEffect(() => {
+        const element = markerRef.current?.getElement();
+        if (selected && element) setPhotoPinImage(element, imageUrl);
+    }, [selected, imageUrl, icon]);
+
+    return (
+        <Marker
+            ref={markerRef}
+            position={[group.lat, group.lng]}
+            icon={icon}
+            zIndexOffset={selected ? 1000 : 0}
+            eventHandlers={{ click: () => onSelect?.(group.venueId) }}
+            {...options}
+        />
+    );
 }
 
 function LocateControl({
@@ -218,6 +288,8 @@ function PanToSelection({ groups, selectedVenueId }: { groups: VenueGroup[]; sel
 interface EventMapProps {
     events: EventSummary[];
     selectedVenueId?: string | null;
+    /** The open event of the selected venue. Its image is shown in the pin. */
+    selectedEventId?: string | null;
     onSelectVenue?: (venueId: string) => void;
     onMapClick?: () => void;
     userLocation: LatLng | null;
@@ -226,8 +298,8 @@ interface EventMapProps {
     autoLocate?: boolean;
 }
 
-export default function EventMap({ events, selectedVenueId, onSelectVenue, onMapClick, userLocation, onLocated, locateBottomOffset, autoLocate }: EventMapProps) {
-    const venueGroups = groupByVenue(events);
+export default function EventMap({ events, selectedVenueId, selectedEventId, onSelectVenue, onMapClick, userLocation, onLocated, locateBottomOffset, autoLocate }: EventMapProps) {
+    const venueGroups = useMemo(() => groupByVenue(events), [events]);
     const [showRail, setShowRail] = useState(RAIL_VISIBLE_BY_DEFAULT);
     const [iconSize, setIconSize] = useState(DEFAULT_VENUE_ICON_SIZE);
 
@@ -244,6 +316,25 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
         };
     }, []);
 
+    // Stickers are landmarks, so they stay visible at every zoom. The selected pin must not vanish into a group.
+    function standsAlone(group: VenueGroup): boolean {
+        return group.markerIconUrl !== null || group.venueId === selectedVenueId;
+    }
+
+    function renderVenue(group: VenueGroup) {
+        return (
+            <VenueMarker
+                // Leaflet only reads the options on creation, so new counts need a new marker.
+                key={`${group.venueId}:${group.events.length}:${group.categories.join()}`}
+                group={group}
+                selected={group.venueId === selectedVenueId}
+                selectedEventId={selectedEventId}
+                iconSize={iconSize}
+                onSelect={onSelectVenue}
+            />
+        );
+    }
+
     return (
         <MapContainer center={BANGKOK_CENTER} zoom={13} scrollWheelZoom zoomControl={false} className="h-full w-full">
             <TileLayer
@@ -251,22 +342,14 @@ export default function EventMap({ events, selectedVenueId, onSelectVenue, onMap
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             {showRail && <RailLayer />}
-            {venueGroups.map((group) => {
-                const selected = group.venueId === selectedVenueId;
-                const icon = group.markerIconUrl
-                    ? createVenueIcon(group.markerIconUrl, group.category, selected, group.events.length, iconSize)
-                    : group.events.length > 1
-                        ? createClusterIcon(group.events.length, group.categories)
-                        : createPinIcon(group.category, selected);
-                return (
-                    <Marker
-                        key={group.venueId}
-                        position={[group.lat, group.lng]}
-                        icon={icon}
-                        eventHandlers={{ click: () => onSelectVenue?.(group.venueId) }}
-                    />
-                );
-            })}
+            <MarkerClusterGroup
+                maxClusterRadius={CLUSTER_RADIUS_PX}
+                showCoverageOnHover={false}
+                iconCreateFunction={clusterIcon}
+            >
+                {venueGroups.filter((group) => !standsAlone(group)).map(renderVenue)}
+            </MarkerClusterGroup>
+            {venueGroups.filter(standsAlone).map(renderVenue)}
             <LocateControl userLocation={userLocation} onLocated={onLocated} bottomOffset={locateBottomOffset} autoLocate={autoLocate} />
             <RailToggle active={showRail} onToggle={() => setShowRail((v) => !v)} bottomOffset={locateBottomOffset ?? "1rem"} />
             <FitBounds groups={venueGroups} />
