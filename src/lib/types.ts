@@ -24,6 +24,8 @@ export interface Venue {
 export interface MapConfig {
     /** Height of a venue's own icon. */
     venue_icon_size_px: number;
+    /** Admin switch DAY_TRIP_ENABLED. Missing from an older core-api. */
+    day_trip_enabled?: boolean;
 }
 
 export interface EventSummary {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DayTripOff, dayTripEnabled } from "@/app/trip/enabled";
 import { TripPlanner } from "@/components/day-trip/trip-planner";
 
 export const metadata: Metadata = {
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
     description: "เลือกงานที่อยากไปในวันเดียว แล้วให้ไหนดีจัดลำดับ เวลา และการเดินทางด้วย BTS/MRT"
 };
 
-export default function TripPage() {
+export default async function TripPage() {
+    if (!(await dayTripEnabled())) return <DayTripOff />;
     return <TripPlanner />;
 }

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { DateRange as DayPickerRange } from "react-day-picker";
 import { ChevronLeftIcon, RouteIcon } from "lucide-react";
 import Link from "next/link";
+import { useDayTripEnabled } from "@/lib/day-trip";
 import { listEvents } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
 import { FilterBar } from "@/components/naidee/filter-bar";
@@ -64,6 +65,7 @@ export default function Home() {
     const [detailEventId, setDetailEventId] = useState<string | null>(null);
     const [userLocation, setUserLocation] = useState<LatLng | null>(null);
 
+    const dayTripEnabled = useDayTripEnabled();
     const gridRef = useRef<HTMLDivElement>(null);
     const pinSheetRef = useRef<PinEventSheetHandle>(null);
 
@@ -328,7 +330,7 @@ export default function Home() {
                 ไหนดี
             </div>
 
-            {pinSheetTop >= 100 && !searchOpen && (
+            {dayTripEnabled && pinSheetTop >= 100 && !searchOpen && (
                 <Link
                     href="/trip"
                     className="absolute bottom-4 left-3 z-30 flex h-12 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-white"

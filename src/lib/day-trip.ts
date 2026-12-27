@@ -1,4 +1,30 @@
+import { useEffect, useState } from "react";
+import { getMapConfig } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
+
+let enabledRequest: Promise<boolean> | null = null;
+
+/**
+ * Whether an admin has Day Trip switched on (DAY_TRIP_ENABLED). null while
+ * loading. Unknown counts as off, so nothing points to a feature that answers 503.
+ */
+export function useDayTripEnabled(): boolean | null {
+    const [enabled, setEnabled] = useState<boolean | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        enabledRequest ??= getMapConfig()
+            .then((c) => c?.day_trip_enabled === true)
+            .catch(() => {
+                enabledRequest = null;
+                return false;
+            });
+        enabledRequest.then((v) => !cancelled && setEnabled(v));
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+    return enabled;
+}
 
 /** Same limits as core-api. */
 export const MAX_STOPS = 10;
@@ -116,6 +142,7 @@ async function call<T>(path: string, init?: RequestInit & { editToken?: string }
     if (res.status === 204) return undefined as T;
     const body = await res.json().catch(() => null);
     if (!res.ok) {
+        if (res.status === 503) throw new Error("ทริป 1 วันปิดให้บริการอยู่ตอนนี้");
         if (res.status === 429) throw new Error("ใช้งานถี่เกินไป ลองใหม่อีกครั้งในอีกสักครู่");
         if (res.status === 404) throw new Error("ไม่พบทริปนี้");
         throw new Error(body?.message ?? `ทำรายการไม่สำเร็จ (${res.status})`);
