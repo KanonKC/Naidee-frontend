@@ -34,23 +34,23 @@ function KeepInView({ pin }: { pin: LatLng | null }) {
     return null;
 }
 
-export default function VenueMap({ pin, radius, selfId, venues, onMove }: { pin: LatLng | null; radius: number; selfId: string; venues: AdminVenue[]; onMove: (pin: LatLng) => void }) {
+export default function VenueMap({ pin, radius, selfId, venues, onMove }: { pin: LatLng | null; /** null draws no circle. */ radius: number | null; selfId: string; venues: AdminVenue[]; onMove: (pin: LatLng) => void }) {
     const others = venues.flatMap((venue) => {
         const position = venue.id === selfId ? null : pinOf(venue);
         if (!position) return [];
         const distance = pin ? haversineMeters(pin, position) : null;
-        return distance === null || distance <= CONTEXT_M ? [{ venue, position, inside: distance !== null && distance <= radius }] : [];
+        return distance === null || distance <= CONTEXT_M ? [{ venue, position, inside: distance !== null && radius !== null && distance <= radius }] : [];
     });
     // Drawn last, so on top.
     others.sort((a, b) => Number(a.inside) - Number(b.inside));
 
     // Wide enough to show the whole circle in the sheet's map.
-    const zoom = !pin ? 11 : radius > 1000 ? 13 : radius > 250 ? 15 : radius > 100 ? 16 : 17;
+    const zoom = !pin ? 11 : radius === null ? 17 : radius > 1000 ? 13 : radius > 250 ? 15 : radius > 100 ? 16 : 17;
 
     return (
         <MapContainer center={pin ?? BANGKOK_CENTER} zoom={zoom} className="h-full w-full">
             <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {pin ? <Circle center={pin} radius={radius} interactive={false} pathOptions={{ color: "var(--naidee-orange-600)", weight: 2, fillOpacity: 0.12 }} /> : null}
+            {pin && radius !== null ? <Circle center={pin} radius={radius} interactive={false} pathOptions={{ color: "var(--naidee-orange-600)", weight: 2, fillOpacity: 0.12 }} /> : null}
             {others.map(({ venue, position, inside }) => (
                 <CircleMarker
                     key={venue.id}

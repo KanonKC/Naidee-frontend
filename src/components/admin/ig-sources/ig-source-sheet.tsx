@@ -5,7 +5,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { adminFetch } from "@/lib/admin/api";
-import { isIgUsername, normalizeIgUsername, type IgSource } from "@/lib/admin/ig-sources";
+import { isIgUsername, KIND_LABEL, normalizeIgUsername, type IgSource, type IgSourceKind } from "@/lib/admin/ig-sources";
 import { formatDateTime, formatRelative } from "@/components/admin/format";
 
 const FIELD =
@@ -25,7 +25,7 @@ export function IgSourceSheet({ source, onClose, onChanged, onCreated }: { sourc
 }
 
 function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void }) {
-    const [form, setForm] = useState({ username: "", display_name: "", is_active: true });
+    const [form, setForm] = useState({ username: "", display_name: "", kind: "event" as IgSourceKind, is_active: true });
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +42,7 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
         setBusy(true);
         setError(null);
         try {
-            const body = { username, display_name: form.display_name.trim() || null, is_active: form.is_active };
+            const body = { username, display_name: form.display_name.trim() || null, is_active: form.is_active, ...(form.kind !== "event" ? { kind: form.kind } : {}) };
             const { data } = await adminFetch<{ data: IgSource }>("ig-sources", { method: "POST", body });
             onCreated(data);
         } catch (err) {
@@ -90,11 +90,13 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
                     <input value={form.display_name} onChange={(event) => set({ display_name: event.target.value })} maxLength={255} className={FIELD} />
                 </label>
 
+                <KindField value={form.kind} onChange={(kind) => set({ kind })} />
+
                 <label className="flex items-start gap-3 rounded-md border p-3">
                     <input type="checkbox" checked={form.is_active} onChange={(event) => set({ is_active: event.target.checked })} className="mt-0.5 size-4 accent-primary" />
                     <span className="space-y-0.5">
                         <span className="block text-sm font-medium">เปิดใช้งาน</span>
-                        <span className="block text-xs text-muted-foreground">{form.is_active ? "เริ่มดึงโพสต์ตั้งแต่ ingest รอบถัดไป" : "เพิ่มไว้ก่อน ยังไม่ดึงโพสต์"}</span>
+                        <span className="block text-xs text-muted-foreground">{form.is_active ? form.kind === "food" ? "ดึงโพสต์เมื่อกด Run Food ที่ Dashboard" : "เริ่มดึงโพสต์ตั้งแต่ ingest รอบถัดไป" : "เพิ่มไว้ก่อน ยังไม่ดึงโพสต์"}</span>
                     </span>
                 </label>
             </form>
@@ -114,7 +116,7 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
 }
 
 function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () => void }) {
-    const [form, setForm] = useState({ username: source.username, display_name: source.display_name ?? "", is_active: source.is_active });
+    const [form, setForm] = useState({ username: source.username, display_name: source.display_name ?? "", kind: source.kind ?? "event", is_active: source.is_active });
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -131,6 +133,7 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
     const changes = {
         ...(renamed ? { username } : {}),
         ...(displayName !== source.display_name ? { display_name: displayName } : {}),
+        ...(form.kind !== (source.kind ?? "event") ? { kind: form.kind } : {}),
         ...(form.is_active !== source.is_active ? { is_active: form.is_active } : {})
     };
     const dirty = Object.keys(changes).length > 0;
@@ -140,7 +143,7 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
         setMessage(null);
         try {
             const { data } = await adminFetch<{ data: IgSource }>(`ig-sources/${source.id}`, { method: "PATCH", body: changes });
-            setForm({ username: data.username, display_name: data.display_name ?? "", is_active: data.is_active });
+            setForm({ username: data.username, display_name: data.display_name ?? "", kind: data.kind ?? "event", is_active: data.is_active });
             setMessage({ ok: true, text: "บันทึกแล้ว" });
             onChanged();
         } catch (err) {
@@ -194,6 +197,8 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
                     <input value={form.display_name} onChange={(event) => set({ display_name: event.target.value })} maxLength={255} className={FIELD} />
                 </label>
 
+                <KindField value={form.kind} onChange={(kind) => set({ kind })} lockedBy={source.post_count} />
+
                 <label className="flex items-start gap-3 rounded-md border p-3">
                     <input type="checkbox" checked={form.is_active} onChange={(event) => set({ is_active: event.target.checked })} className="mt-0.5 size-4 accent-primary" />
                     <span className="space-y-0.5">
@@ -233,6 +238,25 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
                 ) : null}
             </div>
         </>
+    );
+}
+
+/** Which map the posts go to. `lockedBy` is the number of posts already read as one kind. */
+function KindField({ value, onChange, lockedBy = 0 }: { value: IgSourceKind; onChange: (kind: IgSourceKind) => void; lockedBy?: number }) {
+    return (
+        <label className="block space-y-1.5">
+            <span className="block text-sm font-medium">ประเภท</span>
+            <select value={value} disabled={lockedBy > 0} onChange={(event) => onChange(event.target.value as IgSourceKind)} className={`${FIELD} disabled:opacity-60`}>
+                {(Object.keys(KIND_LABEL) as IgSourceKind[]).map((kind) => (
+                    <option key={kind} value={kind}>
+                        {KIND_LABEL[kind]}
+                    </option>
+                ))}
+            </select>
+            <span className="block text-xs text-muted-foreground">
+                {lockedBy > 0 ? "เปลี่ยนไม่ได้แล้ว เพราะมีโพสต์ที่ดึงมาแล้ว" : value === "food" ? "ร้านในโพสต์ไปอยู่บนแผนที่ของกิน ดึงเมื่อกด Run Food เท่านั้น" : "โพสต์ผ่าน Filter และ Process เป็น event บนแผนที่หลัก"}
+            </span>
+        </label>
     );
 }
 
