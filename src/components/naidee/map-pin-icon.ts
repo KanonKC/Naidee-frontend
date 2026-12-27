@@ -1,6 +1,9 @@
 import L from "leaflet";
 import { categoryColorVar } from "@/lib/categories";
 
+/** Bounces the marker on mouse hover. Styles are in globals.css. */
+const BOUNCE_CLASS = "naidee-pin-bounce";
+
 function pinHtml(color: string, selected: boolean): string {
     return `
         <span style="position:absolute;left:50%;bottom:2px;width:10px;height:10px;background:${color};transform:translateX(-50%) rotate(45deg);border-radius:2px"></span>
@@ -14,7 +17,7 @@ export function createPinIcon(category: string | null, selected: boolean): L.Div
     const size = selected ? 44 : 32;
     const height = size + 8;
     return L.divIcon({
-        className: "",
+        className: BOUNCE_CLASS,
         html: `
       <div style="position:relative;width:${size}px;height:${height}px;transform:${selected ? "translateY(-6px)" : "none"}">${pinHtml(color, selected)}
       </div>`,
@@ -68,7 +71,7 @@ export function createVenueIcon(
             ? `<span style="position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--naidee-orange-600);border:2px solid #fff;color:#fff;font-family:var(--font-sans);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;line-height:16px;text-align:center;box-shadow:var(--shadow-pin)">${count}</span>`
             : "";
     return L.divIcon({
-        className: "",
+        className: BOUNCE_CLASS,
         html: `
       <div style="position:relative;width:${width}px;height:${height}px;transform:${selected ? "translateY(-6px)" : "none"}">
         <img src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px rgba(0,0,0,${selected ? 0.35 : 0.25}))" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
@@ -89,7 +92,7 @@ export function createClusterIcon(count: number, categories: string[] = []): L.D
                   .join(",")})`
             : colors[0] ?? "var(--naidee-orange-600)";
     return L.divIcon({
-        className: "",
+        className: BOUNCE_CLASS,
         html: `
       <div style="width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:${ring};box-shadow:var(--shadow-pin);display:flex;align-items:center;justify-content:center">
         <span style="width:26px;height:26px;border-radius:50%;background:#fff;color:var(--naidee-stone-900);font-family:var(--font-sans);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center">${count}</span>
