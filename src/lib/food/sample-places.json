@@ -169,7 +169,7 @@
   "lng": 100.535,
   "location_precision": "building",
   "categories": [
-   "dessert"
+   "ice_cream"
   ],
   "price_min": null,
   "price_max": null,
@@ -211,7 +211,7 @@
   "lng": 100.5376,
   "location_precision": "building",
   "categories": [
-   "dessert"
+   "ice_cream"
   ],
   "price_min": null,
   "price_max": null,
@@ -428,7 +428,7 @@
   "lng": 100.5441,
   "location_precision": "building",
   "categories": [
-   "dessert"
+   "ice_cream"
   ],
   "price_min": null,
   "price_max": null,
@@ -988,7 +988,7 @@
   "lng": 100.5494,
   "location_precision": "building",
   "categories": [
-   "korean_chinese"
+   "korean"
   ],
   "price_min": null,
   "price_max": null,
@@ -1114,7 +1114,7 @@
   "lng": 100.5614,
   "location_precision": "building",
   "categories": [
-   "dessert"
+   "ice_cream"
   ],
   "price_min": null,
   "price_max": null,

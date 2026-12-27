@@ -15,13 +15,15 @@ export const CATEGORIES: CategoryDef[] = [
 /** For /food. The ids are core-api's values; each also has a --cat-<id> colour in globals.css. */
 export const FOOD_CATEGORIES: CategoryDef[] = [
     { id: "bakery", label: "เบเกอรี่" },
-    { id: "dessert", label: "ไอศกรีม/ของหวาน" },
+    { id: "ice_cream", label: "ไอศกรีม" },
+    { id: "dessert", label: "ของหวาน" },
     { id: "drinks", label: "ชา/กาแฟ" },
     { id: "cafe", label: "คาเฟ่" },
-    { id: "thai", label: "ไทย/อีสาน" },
+    { id: "thai", label: "ไทย" },
     { id: "japanese", label: "ญี่ปุ่น" },
-    { id: "korean_chinese", label: "เกาหลี/จีน" },
-    { id: "western", label: "ฝรั่ง/พิซซ่า" }
+    { id: "korean", label: "เกาหลี" },
+    { id: "chinese", label: "จีน" },
+    { id: "western", label: "ฝรั่ง" }
 ];
 
 const ALL_CATEGORIES = [...CATEGORIES, ...FOOD_CATEGORIES];
