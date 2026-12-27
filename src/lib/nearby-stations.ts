@@ -1,4 +1,4 @@
-import type { EventDetail, NearestStation } from "@/lib/types";
+import type { NearestStation, TransitDetail } from "@/lib/types";
 import { isNearTransit } from "@/lib/transit";
 import officialStations from "@/lib/rail-stations.json";
 
@@ -76,13 +76,13 @@ function toStop(station: NearestStation, line: LineId | undefined): NearbyStop {
 }
 
 /**
- * The stations near an event's venue, grouped by line, closest line first.
+ * The stations near a venue or food place, grouped by line, closest line first.
  * Empty when no station is within the near threshold.
  */
-export function nearbyStations(event: EventDetail): NearbyLine[] {
-    if (!event.venue || !isNearTransit(event)) return [];
+export function nearbyStations(place: TransitDetail | null): NearbyLine[] {
+    if (!place || !isNearTransit(place)) return [];
     // An older core-api only knows the closest station.
-    const stations = event.venue.nearby_stations ?? [event.venue.nearest_station].filter((s) => s != null);
+    const stations = place.nearby_stations ?? [place.nearest_station].filter((s) => s != null);
 
     const lines = new Map<string, NearbyLine>();
     for (const station of [...stations].sort((a, b) => a.walk_min - b.walk_min)) {

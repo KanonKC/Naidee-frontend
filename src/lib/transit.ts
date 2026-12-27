@@ -1,8 +1,8 @@
-import type { EventSummary, NearestStation } from "@/lib/types";
+import type { NearestStation, TransitInfo } from "@/lib/types";
 
-/** True when the event's venue has a BTS/MRT station within the core-api walking threshold (10 min). */
-export function isNearTransit(event: EventSummary): boolean {
-    return event.venue?.near_transit === true;
+/** True when the venue or food place has a BTS/MRT station within the core-api walking threshold (10 min). */
+export function isNearTransit(place: TransitInfo | null): boolean {
+    return place?.near_transit === true;
 }
 
 /** "BTS Sukhumvit Line" -> "BTS", "MRT Blue Line" -> "MRT", "Airport Rail Link" -> "ARL". */
@@ -22,9 +22,9 @@ export function stationName(station: NearestStation): string {
     return prefix ? `${prefix} ${name}` : name;
 }
 
-/** "เดิน 6 นาทีจาก BTS สยาม", or null when the venue is not near a station. */
-export function nearestStationLabel(event: EventSummary): string | null {
-    const station = event.venue?.nearest_station;
-    if (!station || !isNearTransit(event)) return null;
+/** "เดิน 6 นาทีจาก BTS สยาม", or null when the place is not near a station. */
+export function nearestStationLabel(place: TransitInfo | null): string | null {
+    const station = place?.nearest_station;
+    if (!station || !isNearTransit(place)) return null;
     return `เดิน ${Math.max(1, station.walk_min)} นาทีจาก ${stationName(station)}`;
 }

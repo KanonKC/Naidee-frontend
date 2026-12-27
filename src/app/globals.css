@@ -102,6 +102,27 @@
   --cat-market-soft: color-mix(in srgb, var(--cat-market) 10%, white);
   --cat-film-soft: color-mix(in srgb, var(--cat-film) 10%, white);
   --cat-talk-soft: color-mix(in srgb, var(--cat-talk) 10%, white);
+  /* Food category */
+  --cat-bakery: #A16207;
+  --cat-ice_cream: #0279B5;
+  --cat-dessert: #DB2777;
+  --cat-drinks: #4D7C0F;
+  --cat-cafe: #7C4A2D;
+  --cat-thai: #C2410C;
+  --cat-japanese: #B91C1C;
+  --cat-korean: #7E22CE;
+  --cat-chinese: #0F766E;
+  --cat-western: #1E3A8A;
+  --cat-bakery-soft: color-mix(in srgb, var(--cat-bakery) 10%, white);
+  --cat-ice_cream-soft: color-mix(in srgb, var(--cat-ice_cream) 10%, white);
+  --cat-dessert-soft: color-mix(in srgb, var(--cat-dessert) 10%, white);
+  --cat-drinks-soft: color-mix(in srgb, var(--cat-drinks) 10%, white);
+  --cat-cafe-soft: color-mix(in srgb, var(--cat-cafe) 10%, white);
+  --cat-thai-soft: color-mix(in srgb, var(--cat-thai) 10%, white);
+  --cat-japanese-soft: color-mix(in srgb, var(--cat-japanese) 10%, white);
+  --cat-korean-soft: color-mix(in srgb, var(--cat-korean) 10%, white);
+  --cat-chinese-soft: color-mix(in srgb, var(--cat-chinese) 10%, white);
+  --cat-western-soft: color-mix(in srgb, var(--cat-western) 10%, white);
   /* shadcn/ui semantic aliases */
   --background: #FFFDFA;
   --foreground: #292524;

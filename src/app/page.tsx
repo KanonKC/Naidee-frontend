@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { DateRange as DayPickerRange } from "react-day-picker";
-import { ChevronLeftIcon, RouteIcon } from "lucide-react";
+import { ChevronLeftIcon, RouteIcon, UtensilsIcon } from "lucide-react";
 import Link from "next/link";
 import { useDayTripEnabled } from "@/lib/day-trip";
 import { listEvents } from "@/lib/api";
@@ -14,7 +14,8 @@ import { EmptyState } from "@/components/naidee/empty-state";
 import { EventDetailOverlay } from "@/components/event-detail-overlay";
 import { DateRangeSheet } from "@/components/date-range-sheet";
 import { CategoryFilterSheet } from "@/components/naidee/category-filter-sheet";
-import { PinEventSheet, type PinEventSheetHandle } from "@/components/naidee/pin-event-sheet";
+import { PinEventSheet } from "@/components/naidee/pin-event-sheet";
+import type { PinSheetHandle } from "@/components/naidee/pin-sheet";
 import { SearchOverlay } from "@/components/naidee/search-overlay";
 import {
     computeDateRange,
@@ -69,7 +70,7 @@ export default function Home() {
 
     const dayTripEnabled = useDayTripEnabled();
     const gridRef = useRef<HTMLDivElement>(null);
-    const pinSheetRef = useRef<PinEventSheetHandle>(null);
+    const pinSheetRef = useRef<PinSheetHandle>(null);
 
     const horizon = useMemo(() => fetchHorizon(), []);
 
@@ -110,7 +111,7 @@ export default function Home() {
                 if (end < now) return false;
                 if (!rangesOverlap(range.from, range.to, start, end)) return false;
                 if (cats.size > 0 && !e.categories.some((c) => cats.has(c))) return false;
-                if (transitOnly && !isNearTransit(e)) return false;
+                if (transitOnly && !isNearTransit(e.venue)) return false;
                 if (q && !`${e.title ?? ""} ${e.venue?.name ?? ""}`.toLowerCase().includes(q)) return false;
                 return true;
             })
@@ -277,7 +278,7 @@ export default function Home() {
                         <EventCard
                             event={event}
                             distance={eventDistance(event)}
-                            station={nearestStationLabel(event)}
+                            station={nearestStationLabel(event.venue)}
                             selected={!!selectedVenueId && event.venue?.id === selectedVenueId}
                             onClick={() => onCardClick(event)}
                         />
@@ -322,9 +323,9 @@ export default function Home() {
             <div className="absolute inset-0 z-0">
                 <EventMap
                     events={filteredEvents}
-                    selectedVenueId={sheetClosing ? null : selectedVenueId}
-                    selectedEventId={pinFocusEventId}
-                    onSelectVenue={handleSelectVenue}
+                    selectedGroupId={sheetClosing ? null : selectedVenueId}
+                    selectedItemId={pinFocusEventId}
+                    onSelectGroup={handleSelectVenue}
                     onMapClick={() => pinSheetRef.current?.requestClose()}
                     userLocation={userLocation}
                     onLocated={setUserLocation}
@@ -340,14 +341,25 @@ export default function Home() {
                 ไหนดี
             </div>
 
-            {dayTripEnabled && pinSheetTop >= 100 && !searchOpen && (
-                <Link
-                    href="/trip"
-                    className="absolute bottom-4 left-3 z-30 flex h-12 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-white"
-                    style={{ background: "var(--primary)", boxShadow: "var(--shadow-float)" }}
-                >
-                    <RouteIcon className="size-5" /> วางแผนทริป 1 วัน
-                </Link>
+            {pinSheetTop >= 100 && !searchOpen && (
+                <div className="absolute bottom-4 left-3 z-30 flex flex-col items-start gap-2">
+                    <Link
+                        href="/food"
+                        className="flex h-12 items-center gap-2 rounded-full bg-card px-4 text-[15px] font-semibold"
+                        style={{ color: "var(--primary)", boxShadow: "var(--shadow-float)" }}
+                    >
+                        <UtensilsIcon className="size-5" /> แผนที่ของกิน
+                    </Link>
+                    {dayTripEnabled && (
+                        <Link
+                            href="/trip"
+                            className="flex h-12 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-white"
+                            style={{ background: "var(--primary)", boxShadow: "var(--shadow-float)" }}
+                        >
+                            <RouteIcon className="size-5" /> วางแผนทริป 1 วัน
+                        </Link>
+                    )}
+                </div>
             )}
 
             <div className="absolute top-3 right-3 left-3 z-30 lg:hidden">

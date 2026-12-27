@@ -1,4 +1,4 @@
-import { EventDetail, EventSummary, MapConfig } from "@/lib/types";
+import { EventDetail, EventSummary, FoodPlace, FoodPlaceDetail, MapConfig } from "@/lib/types";
 
 export interface EventFilters {
     from?: string;
@@ -33,4 +33,12 @@ export function getEvent(id: string): Promise<EventDetail> {
 
 export function getMapConfig(): Promise<MapConfig> {
     return apiFetch<MapConfig>("/api/map-config");
+}
+
+export function listFoodPlaces(): Promise<FoodPlace[]> {
+    return apiFetch<FoodPlace[]>("/api/food-places");
+}
+
+export function getFoodPlace(id: string): Promise<FoodPlaceDetail> {
+    return apiFetch<FoodPlaceDetail>(`/api/food-places/${encodeURIComponent(id)}`);
 }
