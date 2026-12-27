@@ -49,27 +49,62 @@ export function createPinIcon(category: string | null, selected: boolean): L.Div
     });
 }
 
+/** Escaped for a double-quoted HTML attribute. */
+function escapeAttribute(value: string): string {
+    return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+/**
+ * Pin of a venue with one event: the post's image in the normal size of a pin. The
+ * white dot of the default pin is underneath, for when there is no image or it fails.
+ */
+export function createEventPinIcon(category: string | null, imageUrl: string | null): L.DivIcon {
+    if (!imageUrl) return createPinIcon(category, false);
+    const color = categoryColorVar(category);
+    return L.divIcon({
+        className: PIN_CLASS,
+        html: `
+      <div style="position:relative;width:32px;height:40px">
+        <span style="position:absolute;left:50%;bottom:2px;width:10px;height:10px;background:${color};transform:translateX(-50%) rotate(45deg);border-radius:2px"></span>
+        <span class="${GROW_CLASS}" style="position:absolute;inset:0 0 8px 0;border-radius:50%;background:${color};border:2px solid #fff;box-sizing:border-box;box-shadow:var(--shadow-pin);display:flex;align-items:center;justify-content:center">
+          <span style="width:8px;height:8px;border-radius:50%;background:#fff"></span>
+          <img src="${escapeAttribute(imageUrl)}" alt="" draggable="false" style="position:absolute;inset:2px;width:24px;height:24px;border-radius:50%;object-fit:cover" onerror="this.remove()" />
+        </span>
+      </div>`,
+        iconSize: [32, 40],
+        iconAnchor: [16, 40]
+    });
+}
+
 const PHOTO_PIN_SIZE = 72;
+/** Scale at which the image frame of a photo pin looks like the default pin's white dot. */
+const DOT_IMAGE_SCALE = 0.25;
 
 /**
  * Selected pin, which grows and shows a post's image. It starts as the pin it
- * replaces: a white dot for one event, the white disc with the count for several.
- * setPhotoPinImage fills in the image. Animated in globals.css.
+ * replaces: the small image (`smallImageUrl`) or a white dot for one event, the
+ * white disc with the count for several. setPhotoPinEvent fills in the sharp image
+ * and the event's colour. Animated in globals.css.
  */
-export function createPhotoPinIcon(categories: string[], count: number): L.DivIcon {
+export function createPhotoPinIcon(categories: string[], count: number, smallImageUrl: string | null): L.DivIcon {
     const size = PHOTO_PIN_SIZE;
     const height = size + 9;
     const multi = count > 1;
     const background = multi ? ringBackground(categories) : categoryColorVar(categories[0] ?? null);
     const startScale = (multi ? 40 : 32) / size;
+    const smallImage = multi ? null : smallImageUrl;
+    // How much of the pin the image fills before it opens.
+    const imageStart = multi ? 0.75 : smallImage ? 0.9 : DOT_IMAGE_SCALE;
+    const imageStyle = smallImage ? `;background:#fff url(&quot;${escapeAttribute(smallImage)}&quot;) center/cover` : "";
     return L.divIcon({
         className: PIN_CLASS,
         html: `
       <div style="position:relative;width:${size}px;height:${height}px">
-        <div class="naidee-photo-pin" style="--pin-start:${startScale};--image-start:${multi ? 0.75 : 0.25};position:absolute;inset:0;filter:drop-shadow(var(--shadow-pin-selected))">
+        <div class="naidee-photo-pin" style="--pin-start:${startScale};--image-start:${imageStart};position:absolute;inset:0;filter:drop-shadow(var(--shadow-pin-selected))">
           <span style="position:absolute;left:50%;bottom:3px;width:16px;height:16px;background:${multi ? "#fff" : background};transform:translateX(-50%) rotate(45deg);border-radius:2px"></span>
           <span style="position:absolute;inset:0 0 9px 0;border-radius:50%;background:${background} border-box;border:3px solid #fff;box-sizing:border-box"></span>
-          <span class="naidee-photo-pin-image" style="left:6px;top:6px;width:${size - 12}px;height:${size - 12}px">${multi ? count : ""}</span>
+          ${multi ? `<span class="naidee-photo-pin-ring" style="position:absolute;inset:0 0 9px 0;border-radius:50%;border:3px solid #fff;box-sizing:border-box"></span>` : ""}
+          <span class="naidee-photo-pin-image" style="left:6px;top:6px;width:${size - 12}px;height:${size - 12}px${imageStyle}">${multi ? count : ""}</span>
         </div>
       </div>`,
         iconSize: [size, height],
@@ -77,18 +112,32 @@ export function createPhotoPinIcon(categories: string[], count: number): L.DivIc
     });
 }
 
+/** Shows one event in a photo pin: its image, and for a venue with several events its colour all around. */
+export function setPhotoPinEvent(
+    marker: HTMLElement,
+    event: { category: string | null; imageUrl: string | null; fallbackImageUrl: string | null }
+): void {
+    const ring = marker.querySelector<HTMLElement>(".naidee-photo-pin-ring");
+    if (ring) ring.style.backgroundColor = categoryColorVar(event.category);
+    setPhotoPinImage(marker, event.imageUrl, event.fallbackImageUrl);
+}
+
 /**
  * Shows `url` in a photo pin once it has loaded. The first image opens with the pin;
- * a later one opens over the image before it. With no image, or one that fails, the
- * pin goes back to its white dot or count.
+ * a later one opens over the image before it. With no image, or if `fallbackUrl` fails
+ * too, the pin goes back to its white dot or count.
  */
-export function setPhotoPinImage(marker: HTMLElement, url: string | null): void {
+function setPhotoPinImage(marker: HTMLElement, url: string | null, fallbackUrl: string | null): void {
     const frame = marker.querySelector<HTMLElement>(".naidee-photo-pin-image");
     if (!frame || (frame.dataset.url ?? null) === url) return;
 
     const clear = () => {
         frame.classList.remove("is-loaded");
         frame.querySelectorAll("img").forEach((img) => img.remove());
+        if (frame.style.backgroundImage) {
+            frame.style.background = "";
+            frame.style.setProperty("--image-start", String(DOT_IMAGE_SCALE));
+        }
     };
     if (!url) {
         delete frame.dataset.url;
@@ -115,8 +164,15 @@ export function setPhotoPinImage(marker: HTMLElement, url: string | null): void 
             // Cancelled because the image or the whole marker was removed.
             .catch(() => {});
     };
+    let triedFallback = false;
     image.onerror = () => {
-        if (isCurrent()) clear();
+        if (!isCurrent()) return;
+        if (!triedFallback && fallbackUrl && fallbackUrl !== url) {
+            triedFallback = true;
+            image.src = fallbackUrl;
+        } else {
+            clear();
+        }
     };
     image.src = url;
 }
@@ -152,6 +208,8 @@ export function venueIconUrl(markerIcon: string | null | undefined): string | nu
 export const DEFAULT_VENUE_ICON_SIZE = 32;
 const VENUE_ICON_ASPECT = 1.5;
 const VENUE_ICON_SELECTED_SCALE = 4 / 3;
+/** White outline added around a sticker, as a share of its height. */
+const VENUE_ICON_OUTLINE = 0.05;
 
 /** The admin's icon size, or the default if core-api sent something unusable. */
 export function venueIconSize(value: unknown): number {
@@ -177,6 +235,8 @@ export function createVenueIcon(
     const pinSize = selected ? 44 : 32;
     const pinHeight = pinSize + 8;
     const color = categoryColorVar(categories[0] ?? null);
+    const edge = (scaled * VENUE_ICON_OUTLINE).toFixed(1);
+    const outline = `drop-shadow(${edge}px 0 0 #fff) drop-shadow(-${edge}px 0 0 #fff) drop-shadow(0 ${edge}px 0 #fff) drop-shadow(0 -${edge}px 0 #fff)`;
     const badge =
         count > 1
             ? `<span style="position:absolute;top:-12px;right:-14px;width:28px;height:28px;border-radius:50%;box-shadow:var(--shadow-pin)">${countRingHtml(count, categories, true)}</span>`
@@ -185,7 +245,7 @@ export function createVenueIcon(
         className: PIN_CLASS,
         html: `
       <div style="position:relative;width:${width}px;height:${height}px;transform:${selected ? "translateY(-6px)" : "none"}">
-        <img class="${GROW_CLASS}" src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px rgba(0,0,0,${selected ? 0.35 : 0.25}))" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+        <img class="${GROW_CLASS}" src="${src}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:${outline} drop-shadow(0 2px 3px rgba(0,0,0,${selected ? 0.35 : 0.25}))" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
         <div style="display:none;position:absolute;left:50%;bottom:0;width:${pinSize}px;height:${pinHeight}px;transform:translateX(-50%)">${pinHtml(color, selected)}
         </div>${badge}
       </div>`,

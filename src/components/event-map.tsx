@@ -11,8 +11,8 @@ import { LocateIcon, Loader2Icon } from "lucide-react";
 import { getMapConfig } from "@/lib/api";
 import { EventSummary } from "@/lib/types";
 import {
-    createPinIcon,
     createClusterIcon,
+    createEventPinIcon,
     createMultiEventPinIcon,
     createPhotoPinIcon,
     createUserLocationIcon,
@@ -20,13 +20,14 @@ import {
     DEFAULT_VENUE_ICON_SIZE,
     PHOTO_PIN_CLOSE_MS,
     setPhotoPinClosing,
-    setPhotoPinImage,
+    setPhotoPinEvent,
     venueIconSize,
     venueIconUrl
 } from "@/components/naidee/map-pin-icon";
 import { RAIL_VISIBLE_BY_DEFAULT, RailLayer, RailToggle } from "@/components/naidee/rail-layer";
 import { primaryCategory } from "@/lib/categories";
 import type { LatLng } from "@/lib/geo";
+import { smallPostImage } from "@/lib/post-image";
 
 const BANGKOK_CENTER: [number, number] = [13.7563, 100.5018];
 
@@ -91,8 +92,9 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
 function venueMarkerIcon(group: VenueGroup, selected: boolean, iconSize: number): L.DivIcon {
     const count = group.events.length;
     if (group.markerIconUrl) return createVenueIcon(group.markerIconUrl, group.categories, selected, count, iconSize);
-    if (selected) return createPhotoPinIcon(group.categories, count);
-    return count > 1 ? createMultiEventPinIcon(count, group.categories) : createPinIcon(group.category, false);
+    const smallImage = count === 1 ? smallPostImage(group.events[0].thumbnail_url, 96) : null;
+    if (selected) return createPhotoPinIcon(group.categories, count, smallImage);
+    return count > 1 ? createMultiEventPinIcon(count, group.categories) : createEventPinIcon(group.category, smallImage);
 }
 
 function VenueMarker({
@@ -108,7 +110,7 @@ function VenueMarker({
     selected: boolean;
     /** Was selected until now, and is shrinking back to its normal pin. */
     closing: boolean;
-    /** The event whose image the selected pin shows. Falls back to the venue's first. */
+    /** The event whose image and colour the selected pin shows. Falls back to the venue's first. */
     selectedEventId?: string | null;
     iconSize: number;
     onSelect?: (venueId: string) => void;
@@ -122,11 +124,13 @@ function VenueMarker({
     const options = { eventCount: group.events.length, eventCategories: group.categories };
     const shownEvent = group.events.find((event) => event.id === selectedEventId) ?? group.events[0];
     const imageUrl = shownEvent.thumbnail_url;
+    const category = primaryCategory(shownEvent.categories);
 
     useEffect(() => {
         const element = markerRef.current?.getElement();
-        if (selected && element) setPhotoPinImage(element, imageUrl);
-    }, [selected, imageUrl, icon]);
+        if (!selected || !element) return;
+        setPhotoPinEvent(element, { category, imageUrl: smallPostImage(imageUrl, 256), fallbackImageUrl: imageUrl });
+    }, [selected, category, imageUrl, icon]);
 
     useEffect(() => {
         const element = markerRef.current?.getElement();
