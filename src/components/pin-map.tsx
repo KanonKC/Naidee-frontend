@@ -22,6 +22,7 @@ import {
     setPhotoPinEvent,
     venueIconSize
 } from "@/components/naidee/map-pin-icon";
+import { DonateButton } from "@/components/naidee/donate-button";
 import { RAIL_VISIBLE_BY_DEFAULT, RailLayer, RailToggle } from "@/components/naidee/rail-layer";
 import type { LatLng } from "@/lib/geo";
 import { smallPostImage } from "@/lib/post-image";
@@ -370,6 +371,7 @@ export function PinMap({ groups, selectedGroupId, selectedItemId, onSelectGroup,
             {groups.filter(standsAlone).map(renderGroup)}
             <LocateControl userLocation={userLocation} onLocated={onLocated} bottomOffset={locateBottomOffset} autoLocate={autoLocate} />
             <RailToggle active={showRail} onToggle={() => setShowRail((v) => !v)} bottomOffset={locateBottomOffset ?? "1rem"} />
+            <DonateButton bottomOffset={locateBottomOffset ?? "1rem"} sheetOpen={!!selectedGroupId} />
             <FitBounds groups={groups} />
             <PanToSelection groups={groups} selectedGroupId={selectedGroupId} />
             <MapClickHandler onMapClick={onMapClick} />
