@@ -1,3 +1,5 @@
+import type { LatLng } from "@/lib/geo";
+
 export interface NearestStation {
     name: string;
     name_th: string | null;
@@ -74,6 +76,8 @@ export interface FoodPlace extends TransitInfo {
     /** "street" is only near the shop. "manual" was placed by an admin. */
     location_precision: "building" | "street" | "manual";
     categories: string[];
+    /** The venue with a sticker that the shop is inside. Missing from an older core-api. */
+    venue?: (Pick<Venue, "id" | "name" | "marker_icon"> & LatLng) | null;
     price_text?: string | null;
     price_min: number | null;
     price_max: number | null;
