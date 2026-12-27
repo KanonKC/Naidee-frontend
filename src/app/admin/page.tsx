@@ -31,7 +31,7 @@ async function loadDashboard(): Promise<Dashboard> {
 }
 
 function isBusy(data: Dashboard): boolean {
-    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null) || Boolean(data.summary.transit?.open) || Boolean(data.summary.walking?.open);
+    return Boolean(data.summary.run_all_in_progress) || data.summary.steps.some((step) => step.open !== null) || Boolean(data.summary.transit?.open) || Boolean(data.summary.walking?.open) || Boolean(data.summary.food?.open);
 }
 
 export default function AdminDashboardPage() {
@@ -119,6 +119,7 @@ export default function AdminDashboardPage() {
                         {data.summary.walking ? (
                             <WalkingCard walking={data.summary.walking} hasStations={data.summary.transit.stations > 0} onRun={() => trigger("walking")} />
                         ) : null}
+                        {data.summary.food ? <FoodCard food={data.summary.food} onRun={(limit) => trigger("food", limit)} /> : null}
                     </div>
                 </section>
             ) : null}
@@ -243,6 +244,56 @@ function WalkingCard({ walking, hasStations, onRun }: { walking: NonNullable<Sum
                     disabled={walking.open !== null || !hasStations}
                     onConfirm={onRun}
                 />
+            </CardContent>
+        </Card>
+    );
+}
+
+function FoodCard({ food, onRun }: { food: NonNullable<Summary["food"]>; onRun: (limit?: number) => Promise<void> }) {
+    const [limit, setLimit] = useState("");
+    const shown = food.open ?? food.latest;
+    const count = limit || "50";
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                    แผนที่ของกิน (Food)
+                    <RunBadges run={shown} />
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+                <LastRun run={shown} />
+                <div className="text-xs text-muted-foreground">
+                    {food.sources.length > 0 ? `ดึงจาก ${food.sources.map((name) => `@${name}`).join(", ")}` : "ยังไม่มี source ประเภทของกิน เพิ่มได้ที่หน้า IG Sources"}
+                    <div>
+                        อยู่บนแผนที่ {food.places_visible} ร้าน ·{" "}
+                        <Link href="/admin/food" className="text-primary hover:underline">
+                            รอปักหมุด {food.places_to_review} ร้าน
+                        </Link>
+                        {food.awaiting_posts > 0 ? ` · ${food.awaiting_posts} โพสต์รออ่าน` : ""}
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
+                    <input
+                        type="number"
+                        min={1}
+                        max={5000}
+                        inputMode="numeric"
+                        placeholder="50"
+                        aria-label="จำนวนโพสต์ล่าสุดที่ดึง"
+                        title="จำนวนโพสต์ล่าสุดที่ดึงต่อ account (ว่าง = 50)"
+                        value={limit}
+                        onChange={(event) => setLimit(event.target.value)}
+                        className="h-8 w-24 rounded-md border bg-background px-2 text-sm"
+                    />
+                    <ConfirmButton
+                        label="Run Food"
+                        confirmText={`อ่าน ${count} โพสต์ล่าสุด? โพสต์ที่อ่านแล้วจะไม่ส่งให้ AI ซ้ำ`}
+                        disabled={food.open !== null || food.sources.length === 0}
+                        onConfirm={() => onRun(limit ? Number(limit) : undefined)}
+                    />
+                </div>
             </CardContent>
         </Card>
     );

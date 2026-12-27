@@ -53,7 +53,11 @@ export const COUNTER_LABEL: Record<string, string> = {
     stations_fetched: "stations",
     venues_updated: "venues updated",
     venues_failed: "failed",
-    venues_with_station: "near a station"
+    venues_with_station: "near a station",
+    posts_fetched: "fetched",
+    places_new: "new shops",
+    places_geocoded: "pinned",
+    places_not_found: "without a pin"
 };
 
 /** How the walking times of a run were worked out. */

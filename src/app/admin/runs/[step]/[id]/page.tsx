@@ -66,7 +66,7 @@ export default function AdminRunPage({ params }: PageProps<"/admin/runs/[step]/[
                 </CardContent>
             </Card>
 
-            {step === "filter" || step === "processing" ? (
+            {step === "filter" || step === "processing" || step === "food" ? (
                 <section className="space-y-2">
                     <h2 className="font-semibold">LLM calls</h2>
                     <div className="flex flex-wrap gap-2 text-xs">

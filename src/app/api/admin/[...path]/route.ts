@@ -11,15 +11,18 @@ const API_URL = process.env.API_URL ?? "http://localhost:8081";
 
 // Only these core-api admin paths are reachable from the browser.
 const ALLOWED = [
-    /^pipeline\/(ingestion|filter|processing|transit|walking|all)\/run$/,
+    /^pipeline\/(ingestion|filter|processing|transit|walking|food|all)\/run$/,
     /^pipeline\/summary$/,
     /^runs$/,
-    /^runs\/(ingestion|filter|processing|transit|walking)\/\d+$/,
-    /^runs\/(filter|processing)\/\d+\/llm-calls$/,
+    /^runs\/(ingestion|filter|processing|transit|walking|food)\/\d+$/,
+    /^runs\/(filter|processing|food)\/\d+\/llm-calls$/,
     /^posts\/\d+$/,
     /^venues$/,
     /^venues\/merge$/,
     /^venues\/\d+\/aliases\/\d+$/,
+    /^food-places$/,
+    /^food-places\/merge$/,
+    /^food-places\/\d+$/,
     /^ig-sources$/,
     /^ig-sources\/\d+$/,
     /^prompts\/[0-9a-f]{8,64}$/,

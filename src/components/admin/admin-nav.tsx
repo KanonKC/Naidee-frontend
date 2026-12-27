@@ -11,6 +11,7 @@ const LINKS = [
     { href: "/admin/runs", label: "Run history" },
     { href: "/admin/ig-sources", label: "IG Sources" },
     { href: "/admin/venues", label: "Venues" },
+    { href: "/admin/food", label: "Food places" },
     { href: "/admin/config", label: "Config" }
 ];
 

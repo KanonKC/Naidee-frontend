@@ -1,8 +1,14 @@
+export type IgSourceKind = "event" | "food";
+
+export const KIND_LABEL: Record<IgSourceKind, string> = { event: "อีเวนต์", food: "ของกิน" };
+
 /** A row of ig_sources. Everything below is_active is written by the ingestion service. */
 export interface IgSource {
     id: string;
     username: string;
     display_name: string | null;
+    /** Missing from a core-api older than the food map. */
+    kind?: IgSourceKind;
     is_active: boolean;
     last_synced_at: string | null;
     last_error: string | null;
