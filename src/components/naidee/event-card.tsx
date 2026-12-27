@@ -57,6 +57,7 @@ export function EventCard({ event, distance, station, selected, onClick, classNa
                         <img
                             src={image}
                             alt=""
+                            loading="lazy"
                             onError={() => setImageBroken(true)}
                             className="absolute inset-0 h-full w-full object-cover"
                         />
