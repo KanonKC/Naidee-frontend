@@ -2,8 +2,8 @@
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES } from "@/lib/categories";
-import { CategoryChip } from "@/components/naidee/category-chip";
+import { CATEGORIES, type CategoryDef } from "@/lib/categories";
+import { CategoryChips } from "@/components/naidee/category-chip";
 
 interface CategoryFilterSheetProps {
     open: boolean;
@@ -11,6 +11,7 @@ interface CategoryFilterSheetProps {
     categories: Set<string>;
     onToggleCategory: (id: string) => void;
     onSelectAll: () => void;
+    options?: CategoryDef[];
 }
 
 export function CategoryFilterSheet({
@@ -18,7 +19,8 @@ export function CategoryFilterSheet({
     onOpenChange,
     categories,
     onToggleCategory,
-    onSelectAll
+    onSelectAll,
+    options = CATEGORIES
 }: CategoryFilterSheetProps) {
     const allSelected = categories.size === 0;
 
@@ -43,28 +45,12 @@ export function CategoryFilterSheet({
                     )}
                 </SheetHeader>
                 <div className="flex flex-wrap gap-2 py-1">
-                    <button
-                        type="button"
-                        onClick={onSelectAll}
-                        aria-pressed={allSelected}
-                        className="inline-flex flex-shrink-0 items-center rounded-full px-3.5 font-sans text-[13px] font-semibold transition-colors duration-150 ease-out"
-                        style={{
-                            minHeight: 34,
-                            border: allSelected ? "1.5px solid transparent" : "1.5px solid var(--border)",
-                            background: allSelected ? "var(--primary)" : "var(--card)",
-                            color: allSelected ? "var(--primary-foreground)" : "var(--naidee-stone-700)"
-                        }}
-                    >
-                        ทั้งหมด
-                    </button>
-                    {CATEGORIES.map((c) => (
-                        <CategoryChip
-                            key={c.id}
-                            category={c.id}
-                            selected={categories.has(c.id)}
-                            onClick={() => onToggleCategory(c.id)}
-                        />
-                    ))}
+                    <CategoryChips
+                        options={options}
+                        selected={categories}
+                        onToggle={onToggleCategory}
+                        onSelectAll={onSelectAll}
+                    />
                 </div>
                 <Button className="mt-2 h-11 rounded-full text-base font-semibold" onClick={() => onOpenChange(false)}>
                     เสร็จสิ้น

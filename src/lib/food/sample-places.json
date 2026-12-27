@@ -1,0 +1,1227 @@
+[
+ {
+  "id": "1",
+  "name": "HAMA Sushi",
+  "branch": "Emsphere",
+  "address_text": null,
+  "lat": 13.7325,
+  "lng": 100.5661,
+  "location_precision": "building",
+  "categories": [
+   "japanese"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Phrom Phong",
+   "name_th": "พร้อมพงษ์",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 8
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-27T03:43:20.000Z",
+  "nearby_stations": [
+   {
+    "name": "Phrom Phong",
+    "name_th": "พร้อมพงษ์",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 8
+   }
+  ],
+  "posts": [
+   {
+    "id": "1000",
+    "permalink": "https://www.instagram.com/reel/Dhb_IzlR0eo/",
+    "caption": null,
+    "posted_at": "2026-12-27T03:43:20.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "2",
+  "name": "GAGA",
+  "branch": "Siam Square One",
+  "address_text": null,
+  "lat": 13.745,
+  "lng": 100.5338,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Silom Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-26T15:10:04.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Silom Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1001",
+    "permalink": "https://www.instagram.com/reel/Dhaoas-R6xU/",
+    "caption": null,
+    "posted_at": "2026-12-26T15:10:04.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "3",
+  "name": "Napoleon Financier",
+  "branch": "ลาซาล 46",
+  "address_text": null,
+  "lat": 13.6591,
+  "lng": 100.6297,
+  "location_precision": "street",
+  "categories": [
+   "bakery"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Si La Salle",
+   "name_th": "ศรีลาซาล",
+   "line": "MRT Yellow Line",
+   "walk_min": 24
+  },
+  "near_transit": false,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-23T16:58:38.000Z",
+  "nearby_stations": [],
+  "posts": [
+   {
+    "id": "1005",
+    "permalink": "https://www.instagram.com/reel/DhTGCutxP44/",
+    "caption": null,
+    "posted_at": "2026-12-23T16:58:38.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "4",
+  "name": "Paloma Bakehouse",
+  "branch": "Central Ladprao",
+  "address_text": null,
+  "lat": 13.8168,
+  "lng": 100.5614,
+  "location_precision": "building",
+  "categories": [
+   "bakery"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ha Yaek Lat Phrao",
+   "name_th": "ห้าแยกลาดพร้าว",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-23T01:03:07.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ha Yaek Lat Phrao",
+    "name_th": "ห้าแยกลาดพร้าว",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1006",
+    "permalink": "https://www.instagram.com/reel/DhRW04WxjAu/",
+    "caption": null,
+    "posted_at": "2026-12-23T01:03:07.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "5",
+  "name": "The Rolling Pinn",
+  "branch": "Siam Paragon",
+  "address_text": null,
+  "lat": 13.7468,
+  "lng": 100.535,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-20T15:01:21.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1008",
+    "permalink": "https://www.instagram.com/reel/DhLKvB_xKQD/",
+    "caption": null,
+    "posted_at": "2026-12-20T15:01:21.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "6",
+  "name": "The Chillerz",
+  "branch": "Central Park",
+  "address_text": null,
+  "lat": 13.7283,
+  "lng": 100.5376,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Si Lom",
+   "name_th": "สีลม",
+   "line": "MRT Blue Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-19T16:11:03.000Z",
+  "nearby_stations": [
+   {
+    "name": "Si Lom",
+    "name_th": "สีลม",
+    "line": "MRT Blue Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1009",
+    "permalink": "https://www.instagram.com/reel/DhItU58xcdO/",
+    "caption": null,
+    "posted_at": "2026-12-19T16:11:03.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "7",
+  "name": "Nose Tea",
+  "branch": "Central Ladprao",
+  "address_text": null,
+  "lat": 13.8168,
+  "lng": 100.5614,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ha Yaek Lat Phrao",
+   "name_th": "ห้าแยกลาดพร้าว",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-19T13:45:27.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ha Yaek Lat Phrao",
+    "name_th": "ห้าแยกลาดพร้าว",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1010",
+    "permalink": "https://www.instagram.com/reel/DhIdtfnxRTU/",
+    "caption": null,
+    "posted_at": "2026-12-19T13:45:27.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "8",
+  "name": "Ratchanee",
+  "branch": "Central Ladprao",
+  "address_text": null,
+  "lat": 13.8168,
+  "lng": 100.5614,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ha Yaek Lat Phrao",
+   "name_th": "ห้าแยกลาดพร้าว",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-18T07:40:18.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ha Yaek Lat Phrao",
+    "name_th": "ห้าแยกลาดพร้าว",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1011",
+    "permalink": "https://www.instagram.com/reel/DhFPHEAxKP6/",
+    "caption": null,
+    "posted_at": "2026-12-18T07:40:18.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "9",
+  "name": "OIKOS",
+  "branch": "Vanit Village",
+  "address_text": null,
+  "lat": 13.7767,
+  "lng": 100.5438,
+  "location_precision": "building",
+  "categories": [
+   "western"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ari",
+   "name_th": "อารีย์",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 6
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-15T15:11:46.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ari",
+    "name_th": "อารีย์",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 6
+   }
+  ],
+  "posts": [
+   {
+    "id": "1012",
+    "permalink": "https://www.instagram.com/reel/Dg-Tl8ARMc5/",
+    "caption": null,
+    "posted_at": "2026-12-15T15:11:46.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "10",
+  "name": "Creamery",
+  "branch": "U-Center จุฬา 42",
+  "address_text": null,
+  "lat": 13.7353,
+  "lng": 100.5252,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Sam Yan",
+   "name_th": "สามย่าน",
+   "line": "MRT Blue Line",
+   "walk_min": 11
+  },
+  "near_transit": false,
+  "thumbnail_url": null,
+  "post_count": 3,
+  "latest_posted_at": "2026-12-14T14:20:46.000Z",
+  "nearby_stations": [],
+  "posts": [
+   {
+    "id": "1015",
+    "permalink": "https://www.instagram.com/reel/Dg7peDiRDZ9/",
+    "caption": null,
+    "posted_at": "2026-12-14T14:20:46.000Z",
+    "thumbnail_url": null
+   },
+   {
+    "id": "1029",
+    "permalink": "https://www.instagram.com/p/Df_IH3BI46t/",
+    "caption": null,
+    "posted_at": "2026-11-21T02:11:03.000Z",
+    "thumbnail_url": null
+   },
+   {
+    "id": "1032",
+    "permalink": "https://www.instagram.com/reel/Df2SrNZx-r-/",
+    "caption": null,
+    "posted_at": "2026-11-17T16:00:04.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "11",
+  "name": "Guss Damn Good",
+  "branch": "อารีย์ 1",
+  "address_text": null,
+  "lat": 13.7802,
+  "lng": 100.5441,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ari",
+   "name_th": "อารีย์",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-08T07:30:32.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ari",
+    "name_th": "อารีย์",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1018",
+    "permalink": "https://www.instagram.com/reel/Dgrdez8Rasx/",
+    "caption": null,
+    "posted_at": "2026-12-08T07:30:32.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "12",
+  "name": "Yoba Yogurt",
+  "branch": "Siam Paragon",
+  "address_text": null,
+  "lat": 13.7468,
+  "lng": 100.535,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-07T09:51:35.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1021",
+    "permalink": "https://www.instagram.com/reel/DgpIvYMRDlU/",
+    "caption": null,
+    "posted_at": "2026-12-07T09:51:35.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "13",
+  "name": "Two Men Bagel",
+  "branch": "ซอยยมราช",
+  "address_text": null,
+  "lat": 13.7271,
+  "lng": 100.5376,
+  "location_precision": "street",
+  "categories": [
+   "bakery"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Si Lom",
+   "name_th": "สีลม",
+   "line": "MRT Blue Line",
+   "walk_min": 4
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-06T02:49:17.000Z",
+  "nearby_stations": [
+   {
+    "name": "Si Lom",
+    "name_th": "สีลม",
+    "line": "MRT Blue Line",
+    "walk_min": 4
+   }
+  ],
+  "posts": [
+   {
+    "id": "1022",
+    "permalink": "https://www.instagram.com/reel/DglzM8jRcYX/",
+    "caption": null,
+    "posted_at": "2026-12-06T02:49:17.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "14",
+  "name": "Pista&",
+  "branch": "ทรงวาด",
+  "address_text": null,
+  "lat": 13.7389,
+  "lng": 100.506,
+  "location_precision": "street",
+  "categories": [
+   "bakery"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Wat Mangkon",
+   "name_th": "วัดมังกร",
+   "line": "MRT Blue Line",
+   "walk_min": 10
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-12-01T12:29:49.000Z",
+  "nearby_stations": [
+   {
+    "name": "Wat Mangkon",
+    "name_th": "วัดมังกร",
+    "line": "MRT Blue Line",
+    "walk_min": 10
+   }
+  ],
+  "posts": [
+   {
+    "id": "1025",
+    "permalink": "https://www.instagram.com/reel/DgZ-tCqxD0F/",
+    "caption": null,
+    "posted_at": "2026-12-01T12:29:49.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "15",
+  "name": "ChaEn Matcha",
+  "branch": "Siam Square One",
+  "address_text": null,
+  "lat": 13.745,
+  "lng": 100.5338,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Silom Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 2,
+  "latest_posted_at": "2026-11-19T16:13:13.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Silom Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1030",
+    "permalink": "https://www.instagram.com/reel/Df7eMPMx9Cn/",
+    "caption": null,
+    "posted_at": "2026-11-19T16:13:13.000Z",
+    "thumbnail_url": null
+   },
+   {
+    "id": "1049",
+    "permalink": "https://www.instagram.com/reel/Ddoj5hExw-S/",
+    "caption": null,
+    "posted_at": "2026-09-23T14:56:14.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "16",
+  "name": "ChaEn Matcha",
+  "branch": "centralwOrld",
+  "address_text": null,
+  "lat": 13.7466,
+  "lng": 100.539,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Chit Lom",
+   "name_th": "ชิดลม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 9
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 2,
+  "latest_posted_at": "2026-11-19T16:13:13.000Z",
+  "nearby_stations": [
+   {
+    "name": "Chit Lom",
+    "name_th": "ชิดลม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 9
+   }
+  ],
+  "posts": [
+   {
+    "id": "1030",
+    "permalink": "https://www.instagram.com/reel/Df7eMPMx9Cn/",
+    "caption": null,
+    "posted_at": "2026-11-19T16:13:13.000Z",
+    "thumbnail_url": null
+   },
+   {
+    "id": "1049",
+    "permalink": "https://www.instagram.com/reel/Ddoj5hExw-S/",
+    "caption": null,
+    "posted_at": "2026-09-23T14:56:14.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "17",
+  "name": "ChaEn Tea Experience",
+  "branch": "สุขุมวิท 57",
+  "address_text": null,
+  "lat": 13.7242,
+  "lng": 100.5801,
+  "location_precision": "street",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Thong Lo",
+   "name_th": "ทองหล่อ",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-11-19T16:13:13.000Z",
+  "nearby_stations": [
+   {
+    "name": "Thong Lo",
+    "name_th": "ทองหล่อ",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1030",
+    "permalink": "https://www.instagram.com/reel/Df7eMPMx9Cn/",
+    "caption": null,
+    "posted_at": "2026-11-19T16:13:13.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "18",
+  "name": "Standard Bread",
+  "branch": "Siam Paragon",
+  "address_text": null,
+  "lat": 13.7468,
+  "lng": 100.535,
+  "location_precision": "building",
+  "categories": [
+   "bakery"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 2,
+  "latest_posted_at": "2026-11-19T05:44:32.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1031",
+    "permalink": "https://www.instagram.com/p/Df6W9yZoy9B/",
+    "caption": null,
+    "posted_at": "2026-11-19T05:44:32.000Z",
+    "thumbnail_url": null
+   },
+   {
+    "id": "1040",
+    "permalink": "https://www.instagram.com/p/DevkkX2o3E9/",
+    "caption": null,
+    "posted_at": "2026-10-21T04:40:22.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "19",
+  "name": "Sanrio Café",
+  "branch": "Central Chidlom",
+  "address_text": null,
+  "lat": 13.7445,
+  "lng": 100.5444,
+  "location_precision": "building",
+  "categories": [
+   "cafe"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Chit Lom",
+   "name_th": "ชิดลม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-11-12T10:57:26.000Z",
+  "nearby_stations": [
+   {
+    "name": "Chit Lom",
+    "name_th": "ชิดลม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1035",
+    "permalink": "https://www.instagram.com/reel/Dfo3fnMRr28/",
+    "caption": null,
+    "posted_at": "2026-11-12T10:57:26.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "20",
+  "name": "จุ่มแซ่บฮัท",
+  "branch": "ประดิพัทธ์ 15",
+  "address_text": null,
+  "lat": 13.7939,
+  "lng": 100.5426,
+  "location_precision": "street",
+  "categories": [
+   "thai"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Kamphaeng Phet",
+   "name_th": "กำแพงเพชร",
+   "line": "MRT Blue Line",
+   "walk_min": 12
+  },
+  "near_transit": false,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-11-10T14:16:03.000Z",
+  "nearby_stations": [],
+  "posts": [
+   {
+    "id": "1036",
+    "permalink": "https://www.instagram.com/reel/DfkEwpORYyp/",
+    "caption": null,
+    "posted_at": "2026-11-10T14:16:03.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "21",
+  "name": "Fam Time",
+  "branch": "สยามสแควร์ ซอย 7",
+  "address_text": null,
+  "lat": 13.7442,
+  "lng": 100.5349,
+  "location_precision": "street",
+  "categories": [
+   "western"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Silom Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-11-03T01:09:12.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Silom Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1038",
+    "permalink": "https://www.instagram.com/reel/DfQqii4xH0N/",
+    "caption": null,
+    "posted_at": "2026-11-03T01:09:12.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "22",
+  "name": "Yoba Yogurt",
+  "branch": "เดอะมอลล์ บางกะปิ",
+  "address_text": null,
+  "lat": 13.7657,
+  "lng": 100.6426,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Bang Kapi",
+   "name_th": "บางกะปิ",
+   "line": "MRT Yellow Line",
+   "walk_min": 8
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-29T01:34:50.000Z",
+  "nearby_stations": [
+   {
+    "name": "Bang Kapi",
+    "name_th": "บางกะปิ",
+    "line": "MRT Yellow Line",
+    "walk_min": 8
+   }
+  ],
+  "posts": [
+   {
+    "id": "1039",
+    "permalink": "https://www.instagram.com/reel/DfD1VyLRWH1/",
+    "caption": null,
+    "posted_at": "2026-10-29T01:34:50.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "23",
+  "name": "The Alley",
+  "branch": "Samyan Mitrtown",
+  "address_text": null,
+  "lat": 13.7343,
+  "lng": 100.5283,
+  "location_precision": "building",
+  "categories": [
+   "drinks"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Sam Yan",
+   "name_th": "สามย่าน",
+   "line": "MRT Blue Line",
+   "walk_min": 6
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-16T01:58:49.000Z",
+  "nearby_stations": [
+   {
+    "name": "Sam Yan",
+    "name_th": "สามย่าน",
+    "line": "MRT Blue Line",
+    "walk_min": 6
+   }
+  ],
+  "posts": [
+   {
+    "id": "1041",
+    "permalink": "https://www.instagram.com/reel/DeiZ-WeRezS/",
+    "caption": null,
+    "posted_at": "2026-10-16T01:58:49.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "24",
+  "name": "Woo Tender",
+  "branch": "Quarter Hotel ร่วมฤดี",
+  "address_text": null,
+  "lat": 13.7388,
+  "lng": 100.5494,
+  "location_precision": "building",
+  "categories": [
+   "korean_chinese"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Phloen Chit",
+   "name_th": "เพลินจิต",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 8
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-10T15:47:17.000Z",
+  "nearby_stations": [
+   {
+    "name": "Phloen Chit",
+    "name_th": "เพลินจิต",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 8
+   }
+  ],
+  "posts": [
+   {
+    "id": "1042",
+    "permalink": "https://www.instagram.com/reel/DeUb8mXxT_X/",
+    "caption": null,
+    "posted_at": "2026-10-10T15:47:17.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "25",
+  "name": "SMOKED",
+  "branch": "Siam Paragon",
+  "address_text": null,
+  "lat": 13.7468,
+  "lng": 100.535,
+  "location_precision": "building",
+  "categories": [
+   "western"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Siam",
+   "name_th": "สยาม",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 3
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-07T06:55:20.000Z",
+  "nearby_stations": [
+   {
+    "name": "Siam",
+    "name_th": "สยาม",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 3
+   }
+  ],
+  "posts": [
+   {
+    "id": "1044",
+    "permalink": "https://www.instagram.com/reel/DeLv3nQBJ24/",
+    "caption": null,
+    "posted_at": "2026-10-07T06:55:20.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "26",
+  "name": "Préf Café & Bar",
+  "branch": "สาทร 11",
+  "address_text": null,
+  "lat": 13.7171,
+  "lng": 100.5271,
+  "location_precision": "street",
+  "categories": [
+   "cafe"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Saint Louis",
+   "name_th": "เซนต์หลุยส์",
+   "line": "BTS Silom Line",
+   "walk_min": 7
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-06T11:00:43.000Z",
+  "nearby_stations": [
+   {
+    "name": "Saint Louis",
+    "name_th": "เซนต์หลุยส์",
+    "line": "BTS Silom Line",
+    "walk_min": 7
+   }
+  ],
+  "posts": [
+   {
+    "id": "1045",
+    "permalink": "https://www.instagram.com/reel/DeJjrW2xVdj/",
+    "caption": null,
+    "posted_at": "2026-10-06T11:00:43.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "27",
+  "name": "Potato Corner",
+  "branch": "Central Ladprao",
+  "address_text": null,
+  "lat": 13.8168,
+  "lng": 100.5614,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Ha Yaek Lat Phrao",
+   "name_th": "ห้าแยกลาดพร้าว",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 2
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-10-02T09:59:19.000Z",
+  "nearby_stations": [
+   {
+    "name": "Ha Yaek Lat Phrao",
+    "name_th": "ห้าแยกลาดพร้าว",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 2
+   }
+  ],
+  "posts": [
+   {
+    "id": "1046",
+    "permalink": "https://www.instagram.com/reel/Dd_NFSAxvkD/",
+    "caption": null,
+    "posted_at": "2026-10-02T09:59:19.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "28",
+  "name": "After You",
+  "branch": "ทองหล่อ 13",
+  "address_text": null,
+  "lat": 13.7337,
+  "lng": 100.5813,
+  "location_precision": "building",
+  "categories": [
+   "dessert"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Thong Lo",
+   "name_th": "ทองหล่อ",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 18
+  },
+  "near_transit": false,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-09-27T13:36:39.000Z",
+  "nearby_stations": [],
+  "posts": [
+   {
+    "id": "1047",
+    "permalink": "https://www.instagram.com/reel/DdyunCiRFBi/",
+    "caption": null,
+    "posted_at": "2026-09-27T13:36:39.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ },
+ {
+  "id": "29",
+  "name": "เวียตนัว",
+  "branch": "วิภาวดีรังสิต 5",
+  "address_text": null,
+  "lat": 13.8,
+  "lng": 100.5581,
+  "location_precision": "street",
+  "categories": [
+   "thai"
+  ],
+  "price_min": null,
+  "price_max": null,
+  "nearest_station": {
+   "name": "Mo Chit",
+   "name_th": "หมอชิต",
+   "line": "BTS Sukhumvit Line",
+   "walk_min": 9
+  },
+  "near_transit": true,
+  "thumbnail_url": null,
+  "post_count": 1,
+  "latest_posted_at": "2026-09-24T14:44:32.000Z",
+  "nearby_stations": [
+   {
+    "name": "Mo Chit",
+    "name_th": "หมอชิต",
+    "line": "BTS Sukhumvit Line",
+    "walk_min": 9
+   }
+  ],
+  "posts": [
+   {
+    "id": "1048",
+    "permalink": "https://www.instagram.com/reel/DdrG--uxRQb/",
+    "caption": null,
+    "posted_at": "2026-09-24T14:44:32.000Z",
+    "thumbnail_url": null
+   }
+  ],
+  "source_username": "guinhungry"
+ }
+]

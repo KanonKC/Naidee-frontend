@@ -2,7 +2,7 @@
 
 import { SearchIcon } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
-import { CategoryChip } from "@/components/naidee/category-chip";
+import { CategoryChips } from "@/components/naidee/category-chip";
 import { DateChips } from "@/components/naidee/date-chips";
 import { DateTriggerChip, CategoryTriggerChip, NearTransitChip } from "@/components/naidee/compact-filters";
 import type { DatePreset } from "@/lib/date-filter";
@@ -43,8 +43,6 @@ export function FilterBar({
     onCategoryOpen,
     trailingAction
 }: FilterBarProps) {
-    const allSelected = categories.size === 0;
-
     if (variant === "compact") {
         return (
             <div className="flex flex-col gap-2">
@@ -93,28 +91,12 @@ export function FilterBar({
                 <NearTransitChip active={nearTransit} onClick={onToggleNearTransit} />
             </div>
             <div className={cn("no-scrollbar flex gap-2 p-0.5", variant === "full" ? "overflow-x-auto" : "flex-wrap")}>
-                <button
-                    type="button"
-                    onClick={onSelectAll}
-                    aria-pressed={allSelected}
-                    className="inline-flex flex-shrink-0 items-center rounded-full px-3.5 font-sans text-[13px] font-semibold transition-colors duration-150 ease-out"
-                    style={{
-                        minHeight: 34,
-                        border: allSelected ? "1.5px solid transparent" : "1.5px solid var(--border)",
-                        background: allSelected ? "var(--primary)" : "var(--card)",
-                        color: allSelected ? "var(--primary-foreground)" : "var(--naidee-stone-700)"
-                    }}
-                >
-                    ทั้งหมด
-                </button>
-                {CATEGORIES.map((c) => (
-                    <CategoryChip
-                        key={c.id}
-                        category={c.id}
-                        selected={categories.has(c.id)}
-                        onClick={() => onToggleCategory(c.id)}
-                    />
-                ))}
+                <CategoryChips
+                    options={CATEGORIES}
+                    selected={categories}
+                    onToggle={onToggleCategory}
+                    onSelectAll={onSelectAll}
+                />
             </div>
         </div>
     );

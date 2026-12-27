@@ -1,4 +1,4 @@
-import { EventDetail, EventSummary, MapConfig } from "@/lib/types";
+import { EventDetail, EventSummary, FoodPlace, FoodPlaceDetail, MapConfig } from "@/lib/types";
 
 export interface EventFilters {
     from?: string;
@@ -7,14 +7,17 @@ export interface EventFilters {
     nearTransit?: boolean;
 }
 
-async function apiFetch<T>(path: string): Promise<T> {
+async function fetchBody(path: string) {
     const res = await fetch(path, { cache: "no-store" });
     if (!res.ok) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.message ?? `Request failed with status ${res.status}`);
     }
-    const body = await res.json();
-    return body.data as T;
+    return res.json();
+}
+
+async function apiFetch<T>(path: string): Promise<T> {
+    return (await fetchBody(path)).data as T;
 }
 
 export function listEvents(filters: EventFilters): Promise<EventSummary[]> {
@@ -33,4 +36,14 @@ export function getEvent(id: string): Promise<EventDetail> {
 
 export function getMapConfig(): Promise<MapConfig> {
     return apiFetch<MapConfig>("/api/map-config");
+}
+
+/** `isSample` is true only outside production, while core-api has no food places yet. */
+export async function listFoodPlaces(): Promise<{ places: FoodPlace[]; isSample: boolean }> {
+    const body = await fetchBody("/api/food-places");
+    return { places: body.data, isSample: body.sample === true };
+}
+
+export function getFoodPlace(id: string): Promise<FoodPlaceDetail> {
+    return apiFetch<FoodPlaceDetail>(`/api/food-places/${encodeURIComponent(id)}`);
 }
