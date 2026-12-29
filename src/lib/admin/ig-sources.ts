@@ -1,3 +1,5 @@
+import { AdminApiError } from "@/lib/admin/api";
+
 export type IgSourceKind = "event" | "food";
 
 export const KIND_LABEL: Record<IgSourceKind, string> = { event: "อีเวนต์", food: "ของกิน" };
@@ -6,7 +8,10 @@ export const KIND_LABEL: Record<IgSourceKind, string> = { event: "อีเว�
 export interface IgSource {
     id: string;
     username: string;
+    /** The name on Instagram. */
     display_name: string | null;
+    /** Our own copy of the profile picture. Missing from a core-api older than username-only adding. */
+    profile_image_url?: string | null;
     /** Missing from a core-api older than the food map. */
     kind?: IgSourceKind;
     is_active: boolean;
@@ -38,4 +43,17 @@ export function matchesIgSource(source: IgSource, query: string): boolean {
         .toLowerCase()
         .split(/\s+/)
         .every((word) => text.includes(word));
+}
+
+const LOOKUP_ERROR: Record<string, string> = {
+    ig_account_not_found: "ไม่พบบัญชีนี้ใน Instagram หรือไม่ใช่บัญชี Business / Creator",
+    ig_token_rejected: "ตรวจสอบไม่ได้ เพราะ Instagram ไม่รับ IG_ACCESS_TOKEN ตัวปัจจุบัน ต้องเปลี่ยน token ที่หน้า Config ก่อน",
+    ig_rate_limited: "ตรวจสอบไม่ได้ เพราะเรียก Instagram ครบโควตาแล้ว รอสักพักแล้วลองใหม่",
+    ig_unavailable: "Instagram ไม่ตอบ ลองใหม่อีกครั้ง"
+};
+
+/** Why looking an account up on Instagram failed, or the plain message of any other error. */
+export function igSourceError(error: unknown): string {
+    const code = error instanceof AdminApiError ? (error.body as { details?: { code?: string } } | null)?.details?.code : undefined;
+    return (code && LOOKUP_ERROR[code]) || (error as Error).message;
 }

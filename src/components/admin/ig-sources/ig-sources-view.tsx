@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch } from "@/lib/admin/api";
 import { hasProblem, KIND_LABEL, matchesIgSource, type IgSource } from "@/lib/admin/ig-sources";
 import { formatRelative } from "@/components/admin/format";
+import { IgAvatar } from "@/components/admin/ig-sources/ig-avatar";
 import { IgSourceSheet } from "@/components/admin/ig-sources/ig-source-sheet";
 import { cn } from "@/lib/utils";
 
@@ -120,7 +121,8 @@ export function IgSourcesView() {
                             setSources((current) => [...(current ?? []), created].sort((a, b) => a.username.localeCompare(b.username)));
                             setQuery("");
                             setFilterId("all");
-                            setSelectedId(null);
+                            // Straight to the new source, to see that it is the right account.
+                            setSelectedId(created.id);
                             reload();
                         }}
                     />
@@ -141,13 +143,14 @@ function ActiveBadge({ active }: { active: boolean }) {
 function SourceRow({ source, onOpen }: { source: IgSource; onOpen: () => void }) {
     return (
         <button type="button" onClick={onOpen} className="flex w-full items-center gap-4 px-4 py-3 text-left text-sm hover:bg-muted/40">
+            <IgAvatar source={source} className="size-10 text-base" />
             <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                    <span className="truncate font-medium">@{source.username}</span>
+                    <span className="truncate font-medium">{source.display_name ?? `@${source.username}`}</span>
                     <ActiveBadge active={source.is_active} />
                     {source.kind === "food" ? <span className="inline-flex h-5 items-center rounded-full bg-orange-100 px-2 text-xs font-medium whitespace-nowrap text-orange-800">{KIND_LABEL.food}</span> : null}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">{source.display_name ?? "ไม่มีชื่อที่แสดง"}</span>
+                <span className="block truncate text-xs text-muted-foreground">@{source.username}</span>
                 {source.last_error ? (
                     <span className="block truncate text-xs text-red-700" title={source.last_error}>
                         {source.last_error}
