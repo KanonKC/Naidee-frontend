@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { adminFetch, ConfigAuditRow, ConfigEntry, ConfigGroup, ConfigList, Summary } from "@/lib/admin/api";
+import { adminFetch, ConfigAuditRow, ConfigEntry, ConfigGroup, ConfigList, isTokenChecking, Summary } from "@/lib/admin/api";
 import { AuditList } from "@/components/admin/config/audit-list";
 import { ConfigRow } from "@/components/admin/config/config-row";
 import { TokenNotice } from "@/components/admin/token-notice";
@@ -31,11 +31,9 @@ function matchesSearch(entry: ConfigEntry, query: string): boolean {
 }
 
 const loadSummary = () => adminFetch<Summary>("pipeline/summary");
-/** Right after a save the new token is being checked: poll fast until there is an answer. */
-const isChecking = (summary: Summary) => summary.instagram_token?.state === "unknown" && !summary.instagram_token.checked_at;
 
 export default function AdminConfigPage() {
-    const { data: summary, refresh: refreshSummary } = usePoll(loadSummary, isChecking);
+    const { data: summary, refresh: refreshSummary } = usePoll(loadSummary, isTokenChecking);
     const [list, setList] = useState<ConfigList | null>(null);
     const [audit, setAudit] = useState<ConfigAuditRow[]>([]);
     const [error, setError] = useState<string | null>(null);

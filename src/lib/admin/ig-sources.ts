@@ -47,7 +47,7 @@ export function matchesIgSource(source: IgSource, query: string): boolean {
 
 const LOOKUP_ERROR: Record<string, string> = {
     ig_account_not_found: "ไม่พบบัญชีนี้ใน Instagram หรือไม่ใช่บัญชี Business / Creator",
-    ig_token_rejected: "ตรวจสอบไม่ได้ เพราะ Instagram ไม่รับ IG_ACCESS_TOKEN ตัวปัจจุบัน ต้องเปลี่ยน token ที่หน้า Config ก่อน",
+    ig_token_rejected: "ตรวจสอบไม่ได้ เพราะ Instagram ไม่รับ IG_ACCESS_TOKEN ตัวปัจจุบัน ต้องเปลี่ยน token ที่หน้า IG Token ก่อน",
     ig_rate_limited: "ตรวจสอบไม่ได้ เพราะเรียก Instagram ครบโควตาแล้ว รอสักพักแล้วลองใหม่",
     ig_unavailable: "Instagram ไม่ตอบ ลองใหม่อีกครั้ง"
 };

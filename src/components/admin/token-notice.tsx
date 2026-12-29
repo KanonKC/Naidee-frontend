@@ -3,9 +3,9 @@ import type { InstagramTokenStatus } from "@/lib/admin/api";
 import { formatRelative, formatTime } from "@/components/admin/format";
 
 const PROBLEM: Record<NonNullable<InstagramTokenStatus["reason"]>, { title: string; fix: string }> = {
-    missing: { title: "ยังไม่ได้ตั้ง Instagram access token", fix: "ใส่ token ในหน้า Config ระบบจะตรวจให้ทันทีหลังบันทึก" },
-    rejected: { title: "Instagram access token หมดอายุหรือใช้ไม่ได้", fix: "ออก token ใหม่แล้วใส่ในหน้า Config ระบบจะตรวจให้ทันทีหลังบันทึก" },
-    permission: { title: "Instagram access token ไม่มีสิทธิ์ที่ต้องใช้", fix: "ตรวจสิทธิ์ของ token และ app ใน Meta แล้วกด Run Ingest เพื่อลองใหม่ หรือเปลี่ยน token ในหน้า Config" }
+    missing: { title: "ยังไม่ได้ตั้ง Instagram access token", fix: "ออก token ที่หน้า IG Token ระบบจะตรวจให้ทันทีหลังบันทึก" },
+    rejected: { title: "Instagram access token หมดอายุหรือใช้ไม่ได้", fix: "ออก token ใหม่ที่หน้า IG Token ระบบจะตรวจให้ทันทีหลังบันทึก" },
+    permission: { title: "Instagram access token ไม่มีสิทธิ์ที่ต้องใช้", fix: "ตรวจสิทธิ์ของ token และ app ใน Meta แล้วกด Run Ingest เพื่อลองใหม่ หรือออก token ใหม่ที่หน้า IG Token" }
 };
 
 /** Says that the ingestion service is up but cannot fetch posts. Shows nothing while the token works or its state is not known. */
@@ -19,8 +19,8 @@ export function TokenNotice({ token }: { token: InstagramTokenStatus | null | un
             <p>ดึงโพสต์ใหม่จาก Instagram ไม่ได้ ส่วน Filter และ Process ยังทำงานกับโพสต์ที่มีอยู่</p>
             <p>
                 {problem.fix}{" "}
-                <Link href="/admin/config#group-instagram" className="font-medium underline underline-offset-2">
-                    เปิด Config ของ Instagram
+                <Link href="/admin/ig-token" className="font-medium underline underline-offset-2">
+                    เปิดหน้า IG Token
                 </Link>
             </p>
             <p className="text-xs break-words text-amber-800">

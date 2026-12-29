@@ -26,6 +26,7 @@ const ALLOWED = [
     /^ig-sources$/,
     /^ig-sources\/\d+$/,
     /^ig-sources\/\d+\/refresh-profile$/,
+    /^ig-token\/exchange$/,
     /^prompts\/[0-9a-f]{8,64}$/,
     /^configs$/,
     /^configs\/audit$/,
