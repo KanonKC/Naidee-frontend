@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLinkIcon } from "lucide-react";
+import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { adminFetch } from "@/lib/admin/api";
-import { isIgUsername, KIND_LABEL, normalizeIgUsername, type IgSource, type IgSourceKind } from "@/lib/admin/ig-sources";
+import { igSourceError, isIgUsername, KIND_LABEL, normalizeIgUsername, type IgSource, type IgSourceKind } from "@/lib/admin/ig-sources";
+import { IgAvatar } from "@/components/admin/ig-sources/ig-avatar";
 import { formatDateTime, formatRelative } from "@/components/admin/format";
 
 const FIELD =
@@ -25,7 +26,7 @@ export function IgSourceSheet({ source, onClose, onChanged, onCreated }: { sourc
 }
 
 function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void }) {
-    const [form, setForm] = useState({ username: "", display_name: "", kind: "event" as IgSourceKind, is_active: true });
+    const [form, setForm] = useState({ username: "", kind: "event" as IgSourceKind, is_active: true });
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -42,11 +43,11 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
         setBusy(true);
         setError(null);
         try {
-            const body = { username, display_name: form.display_name.trim() || null, is_active: form.is_active, ...(form.kind !== "event" ? { kind: form.kind } : {}) };
+            const body = { username, is_active: form.is_active, ...(form.kind !== "event" ? { kind: form.kind } : {}) };
             const { data } = await adminFetch<{ data: IgSource }>("ig-sources", { method: "POST", body });
             onCreated(data);
         } catch (err) {
-            setError((err as Error).message);
+            setError(igSourceError(err));
             setBusy(false);
         }
     }
@@ -55,7 +56,7 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
         <>
             <SheetHeader className="border-b pr-12">
                 <SheetTitle>เพิ่ม IG source</SheetTitle>
-                <SheetDescription>ต้องเป็นบัญชี Business หรือ Creator ระบบจะรู้ว่าดึงได้จริงไหมเมื่อ ingest รอบถัดไป</SheetDescription>
+                <SheetDescription>ใส่แค่ username ระบบจะเช็กกับ Instagram แล้วดึงชื่อกับรูปโปรไฟล์มาให้ ต้องเป็นบัญชี Business หรือ Creator</SheetDescription>
             </SheetHeader>
 
             <form
@@ -85,11 +86,6 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
                     )}
                 </label>
 
-                <label className="block space-y-1.5">
-                    <span className="block text-sm font-medium">ชื่อที่แสดง (ไม่ใส่ก็ได้)</span>
-                    <input value={form.display_name} onChange={(event) => set({ display_name: event.target.value })} maxLength={255} className={FIELD} />
-                </label>
-
                 <KindField value={form.kind} onChange={(kind) => set({ kind })} />
 
                 <label className="flex items-start gap-3 rounded-md border p-3">
@@ -103,7 +99,7 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
 
             <div className="flex items-center gap-3 border-t p-4">
                 <Button type="submit" form="ig-source-form" size="lg" disabled={busy || !valid}>
-                    {busy ? "กำลังเพิ่ม..." : "เพิ่ม"}
+                    {busy ? "กำลังตรวจสอบ..." : "Verify และเพิ่ม"}
                 </Button>
                 {error ? (
                     <p role="alert" className="min-w-0 text-sm break-words text-red-700">
@@ -116,7 +112,7 @@ function SourceCreator({ onCreated }: { onCreated: (source: IgSource) => void })
 }
 
 function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () => void }) {
-    const [form, setForm] = useState({ username: source.username, display_name: source.display_name ?? "", kind: source.kind ?? "event", is_active: source.is_active });
+    const [form, setForm] = useState({ username: source.username, kind: source.kind ?? "event", is_active: source.is_active });
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -129,10 +125,8 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
     const username = form.username === source.username ? source.username : normalizeIgUsername(form.username);
     const renamed = username !== source.username;
     const valid = !renamed || isIgUsername(username);
-    const displayName = form.display_name.trim() || null;
     const changes = {
         ...(renamed ? { username } : {}),
-        ...(displayName !== source.display_name ? { display_name: displayName } : {}),
         ...(form.kind !== (source.kind ?? "event") ? { kind: form.kind } : {}),
         ...(form.is_active !== source.is_active ? { is_active: form.is_active } : {})
     };
@@ -143,11 +137,25 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
         setMessage(null);
         try {
             const { data } = await adminFetch<{ data: IgSource }>(`ig-sources/${source.id}`, { method: "PATCH", body: changes });
-            setForm({ username: data.username, display_name: data.display_name ?? "", kind: data.kind ?? "event", is_active: data.is_active });
+            setForm({ username: data.username, kind: data.kind ?? "event", is_active: data.is_active });
             setMessage({ ok: true, text: "บันทึกแล้ว" });
             onChanged();
         } catch (err) {
-            setMessage({ ok: false, text: (err as Error).message });
+            setMessage({ ok: false, text: igSourceError(err) });
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function refreshProfile() {
+        setBusy(true);
+        setMessage(null);
+        try {
+            await adminFetch(`ig-sources/${source.id}/refresh-profile`, { method: "POST" });
+            setMessage({ ok: true, text: "อัปเดตชื่อและรูปแล้ว" });
+            onChanged();
+        } catch (err) {
+            setMessage({ ok: false, text: igSourceError(err) });
         } finally {
             setBusy(false);
         }
@@ -156,12 +164,20 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
     return (
         <>
             <SheetHeader className="border-b pr-12">
-                <SheetTitle className="truncate">@{source.username}</SheetTitle>
-                <SheetDescription>
-                    <a href={`https://www.instagram.com/${encodeURIComponent(source.username)}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
-                        เปิดใน Instagram <ExternalLinkIcon className="size-3" />
-                    </a>
-                </SheetDescription>
+                <div className="flex items-center gap-3">
+                    <IgAvatar source={source} className="size-14 text-xl" />
+                    <div className="min-w-0 space-y-0.5">
+                        <SheetTitle className="truncate">{source.display_name ?? `@${source.username}`}</SheetTitle>
+                        <SheetDescription>
+                            <a href={`https://www.instagram.com/${encodeURIComponent(source.username)}/`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                                @{source.username} <ExternalLinkIcon className="size-3" />
+                            </a>
+                        </SheetDescription>
+                        <button type="button" disabled={busy} onClick={() => void refreshProfile()} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline disabled:opacity-60">
+                            <RefreshCwIcon className="size-3" /> ดึงชื่อและรูปจาก Instagram ใหม่
+                        </button>
+                    </div>
+                </div>
             </SheetHeader>
 
             <form
@@ -185,16 +201,11 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
                     />
                     {valid ? (
                         <span className="block text-xs text-muted-foreground">
-                            {renamed ? `จะบันทึกเป็น @${username} โพสต์เดิม ${source.post_count} โพสต์ยังอยู่กับบัญชีนี้` : "วางลิงก์โปรไฟล์ได้เลย ต้องเป็นบัญชี Business หรือ Creator"}
+                            {renamed ? `จะเช็ก @${username} กับ Instagram แล้วเปลี่ยนชื่อกับรูปให้ โพสต์เดิม ${source.post_count} โพสต์ยังอยู่กับบัญชีนี้` : "วางลิงก์โปรไฟล์ได้เลย ต้องเป็นบัญชี Business หรือ Creator"}
                         </span>
                     ) : (
                         <span className="block text-xs text-red-700">{USERNAME_RULE}</span>
                     )}
-                </label>
-
-                <label className="block space-y-1.5">
-                    <span className="block text-sm font-medium">ชื่อที่แสดง</span>
-                    <input value={form.display_name} onChange={(event) => set({ display_name: event.target.value })} maxLength={255} className={FIELD} />
                 </label>
 
                 <KindField value={form.kind} onChange={(kind) => set({ kind })} lockedBy={source.post_count} />
@@ -229,7 +240,7 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
 
             <div className="flex items-center gap-3 border-t p-4">
                 <Button type="submit" form="ig-source-form" size="lg" disabled={busy || !valid || !dirty}>
-                    {busy ? "กำลังบันทึก..." : "บันทึก"}
+                    {busy ? "กำลังทำงาน..." : renamed ? "Verify และบันทึก" : "บันทึก"}
                 </Button>
                 {message ? (
                     <p role="status" className={`min-w-0 text-sm break-words ${message.ok ? "text-emerald-700" : "text-red-700"}`}>
