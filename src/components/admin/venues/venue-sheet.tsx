@@ -1,20 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/admin/config/confirm-dialog";
+import { Field, FIELD, readVenueForm, toVenueForm, VenueFields, venueChanges, type VenueForm } from "@/components/admin/venues/venue-form";
 import { AdminApiError, adminFetch } from "@/lib/admin/api";
-import { formatPin, matchesVenue, MAX_RADIUS_M, mergePair, nameTakenBy, parsePin, pinOf, venuesWithin, type AdminVenue, type MergePair } from "@/lib/admin/venues";
-
-// Leaflet touches window on import.
-const VenueMap = dynamic(() => import("@/components/admin/venues/venue-map"), { ssr: false, loading: () => <Skeleton className="h-full w-full" /> });
-
-const FIELD =
-    "h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-red-500";
+import { matchesVenue, mergePair, nameTakenBy, pinOf, venuesWithin, type AdminVenue, type MergePair } from "@/lib/admin/venues";
 
 interface Props {
     venues: AdminVenue[];
@@ -34,55 +27,16 @@ export function VenueSheet({ venue, onClose, ...rest }: Props & { venue: AdminVe
     );
 }
 
-/** What the form edits, as typed. */
-function toForm(venue: AdminVenue) {
-    return {
-        name: venue.name,
-        name_th: venue.name_th ?? "",
-        address_text: venue.address_text ?? "",
-        pin: formatPin(pinOf(venue)),
-        marker_icon: venue.marker_icon ?? "",
-        radius_m: venue.radius_m?.toString() ?? ""
-    };
-}
-
-type Form = ReturnType<typeof toForm>;
-
-/** The PATCH fields that differ from the saved venue. Call only with a valid form. */
-function changesOf(venue: AdminVenue, form: Form): Record<string, unknown> {
-    const saved = toForm(venue);
-    const pin = parsePin(form.pin) ?? null;
-    return {
-        ...(form.name.trim() !== saved.name ? { name: form.name.trim() } : {}),
-        ...(form.name_th.trim() !== saved.name_th ? { name_th: form.name_th.trim() || null } : {}),
-        ...(form.address_text.trim() !== saved.address_text ? { address_text: form.address_text.trim() || null } : {}),
-        ...(formatPin(pin) !== saved.pin ? { lat: pin?.lat ?? null, lng: pin?.lng ?? null } : {}),
-        ...(form.marker_icon !== saved.marker_icon ? { marker_icon: form.marker_icon || null } : {}),
-        ...(form.radius_m.trim() !== saved.radius_m ? { radius_m: form.radius_m.trim() ? Number(form.radius_m) : null } : {})
-    };
-}
-
 function VenueEditor({ venue, venues, defaultRadius, icons, onSelect, onChanged }: Props & { venue: AdminVenue }) {
-    const [form, setForm] = useState<Form>(() => toForm(venue));
+    const [form, setForm] = useState<VenueForm>(() => toVenueForm(venue));
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
     const [merging, setMerging] = useState<MergePair | null>(null);
 
-    const set = (field: keyof Form) => (value: string) => {
-        setMessage(null);
-        setForm((current) => ({ ...current, [field]: value }));
-    };
-
-    const pin = parsePin(form.pin);
-    const radiusText = form.radius_m.trim();
-    const radiusValid = !radiusText || (/^\d+$/.test(radiusText) && Number(radiusText) >= 1 && Number(radiusText) <= MAX_RADIUS_M);
-    const radius = radiusText && radiusValid ? Number(radiusText) : defaultRadius;
-    const valid = form.name.trim() !== "" && pin !== undefined && radiusValid;
-    const changes = valid ? changesOf(venue, form) : {};
+    const { pin, radius, valid } = readVenueForm(form, defaultRadius);
+    const changes = valid ? venueChanges(venue, form) : {};
     const dirty = Object.keys(changes).length > 0;
     const inside = pin ? venuesWithin(venues, venue.id, pin, radius) : [];
-    // An icon already in use may live outside this site's own folder.
-    const iconOptions = [...new Set([...icons, ...venues.flatMap((entry) => entry.marker_icon ?? [])])].sort();
 
     async function save() {
         setBusy(true);
@@ -139,81 +93,48 @@ function VenueEditor({ venue, venues, defaultRadius, icons, onSelect, onChanged 
                     if (!busy && valid && dirty) void save();
                 }}
             >
-                <div className="space-y-1.5">
-                    <div className="relative z-0 h-64 overflow-hidden rounded-md border">
-                        <VenueMap pin={pin ?? null} radius={radius} selfId={venue.id} venues={venues} onMove={(next) => set("pin")(formatPin(next))} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                        {pin ? "ลากหมุดหรือคลิกบนแผนที่เพื่อย้าย" : "คลิกบนแผนที่เพื่อปักหมุด"} วงกลมคือรัศมี จุดสีส้มคือสถานที่อื่นที่อยู่ในวง
-                    </p>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
-                    <Field label="พิกัด (lat, lng)" error={pin === undefined ? "ใช้รูปแบบ 13.7467, 100.5349" : null} hint="วางพิกัดที่คัดลอกจาก Google Maps ได้เลย">
-                        <input value={form.pin} onChange={(event) => set("pin")(event.target.value)} aria-invalid={pin === undefined} placeholder="ไม่มีพิกัด" className={`${FIELD} font-mono`} />
-                    </Field>
-                    <Field label="รัศมี (เมตร)" error={radiusValid ? null : `ใส่ 1 ถึง ${MAX_RADIUS_M}`} hint={`ว่างไว้ = ${defaultRadius} ม.`}>
-                        <input
-                            value={form.radius_m}
-                            onChange={(event) => set("radius_m")(event.target.value)}
-                            aria-invalid={!radiusValid}
-                            inputMode="numeric"
-                            placeholder={String(defaultRadius)}
-                            className={FIELD}
-                        />
-                    </Field>
-                </div>
-
-                {pin ? (
-                    <section className="space-y-2">
-                        <h3 className="text-sm font-medium">สถานที่อื่นในรัศมี {radius} ม. ({inside.length})</h3>
-                        {inside.length > 0 ? (
-                            <>
-                                <ul className="divide-y rounded-md border">
-                                    {inside.map(({ venue: other, distance }) => (
-                                        <li key={other.id} className="flex items-center gap-3 px-3 py-2">
-                                            <button type="button" className="min-w-0 flex-1 text-left hover:underline" onClick={() => onSelect(other.id)}>
-                                                <span className="block truncate">{other.name}</span>
-                                                <span className="block text-xs text-muted-foreground">
-                                                    ห่าง {Math.round(distance)} ม. · {other.event_count} event{other.radius_m !== null ? ` · มีรัศมีของตัวเอง ${other.radius_m} ม.` : ""}
-                                                </span>
-                                            </button>
-                                            <Button type="button" size="sm" variant="outline" disabled={!pinOf(venue)} onClick={() => setMerging({ target: venue, source: other })}>
-                                                รวมเข้าที่นี่
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <p className="text-xs text-muted-foreground">
-                                    การบันทึกรัศมีไม่รวมสถานที่เหล่านี้ให้ ต้องกดรวมเอง
-                                    {pinOf(venue) ? "" : " และต้องบันทึกพิกัดของที่นี่ก่อนจึงจะรวมได้"}
-                                </p>
-                            </>
-                        ) : (
-                            <p className="text-xs text-muted-foreground">ไม่มี</p>
-                        )}
-                    </section>
-                ) : null}
-
-                <Field label="ชื่อ" error={form.name.trim() ? null : "ต้องมีชื่อ"} hint="ชื่อเดิมจะถูกเก็บเป็นชื่อเรียกอื่นให้เอง">
-                    <input value={form.name} onChange={(event) => set("name")(event.target.value)} aria-invalid={!form.name.trim()} maxLength={255} className={FIELD} />
-                </Field>
-                <Field label="ชื่อไทย" hint="ชื่อที่แสดงบนหน้าเว็บ ถ้าว่างจะใช้ชื่อด้านบน">
-                    <input value={form.name_th} onChange={(event) => set("name_th")(event.target.value)} maxLength={255} className={FIELD} />
-                </Field>
-                <Field label="ที่อยู่">
-                    <textarea value={form.address_text} onChange={(event) => set("address_text")(event.target.value)} maxLength={500} rows={3} className={`${FIELD} h-auto py-2`} />
-                </Field>
-                <Field label="ไอคอนบนแผนที่">
-                    <select value={form.marker_icon} onChange={(event) => set("marker_icon")(event.target.value)} className={FIELD}>
-                        <option value="">หมุดปกติ</option>
-                        {iconOptions.map((icon) => (
-                            <option key={icon} value={icon}>
-                                {icon}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
+                <VenueFields
+                    form={form}
+                    onChange={(change) => {
+                        setMessage(null);
+                        setForm((current) => ({ ...current, ...change }));
+                    }}
+                    venues={venues}
+                    selfId={venue.id}
+                    defaultRadius={defaultRadius}
+                    icons={icons}
+                >
+                    {pin ? (
+                        <section className="space-y-2">
+                            <h3 className="text-sm font-medium">สถานที่อื่นในรัศมี {radius} ม. ({inside.length})</h3>
+                            {inside.length > 0 ? (
+                                <>
+                                    <ul className="divide-y rounded-md border">
+                                        {inside.map(({ venue: other, distance }) => (
+                                            <li key={other.id} className="flex items-center gap-3 px-3 py-2">
+                                                <button type="button" className="min-w-0 flex-1 text-left hover:underline" onClick={() => onSelect(other.id)}>
+                                                    <span className="block truncate">{other.name}</span>
+                                                    <span className="block text-xs text-muted-foreground">
+                                                        ห่าง {Math.round(distance)} ม. · {other.event_count} event{other.radius_m !== null ? ` · มีรัศมีของตัวเอง ${other.radius_m} ม.` : ""}
+                                                    </span>
+                                                </button>
+                                                <Button type="button" size="sm" variant="outline" disabled={!pinOf(venue)} onClick={() => setMerging({ target: venue, source: other })}>
+                                                    รวมเข้าที่นี่
+                                                </Button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="text-xs text-muted-foreground">
+                                        การบันทึกรัศมีไม่รวมสถานที่เหล่านี้ให้ ต้องกดรวมเอง
+                                        {pinOf(venue) ? "" : " และต้องบันทึกพิกัดของที่นี่ก่อนจึงจะรวมได้"}
+                                    </p>
+                                </>
+                            ) : (
+                                <p className="text-xs text-muted-foreground">ไม่มี</p>
+                            )}
+                        </section>
+                    ) : null}
+                </VenueFields>
 
                 <section className="space-y-2">
                     <h3 className="text-sm font-medium">ชื่อเรียกอื่น ({venue.aliases.length})</h3>
@@ -251,16 +172,6 @@ function VenueEditor({ venue, venues, defaultRadius, icons, onSelect, onChanged 
 
             <MergeDialog pair={merging} onClose={() => setMerging(null)} onConfirm={merge} />
         </>
-    );
-}
-
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string | null; children: React.ReactNode }) {
-    return (
-        <label className="block space-y-1.5">
-            <span className="block text-sm font-medium">{label}</span>
-            {children}
-            {error ? <span className="block text-xs text-red-700">{error}</span> : hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
-        </label>
     );
 }
 

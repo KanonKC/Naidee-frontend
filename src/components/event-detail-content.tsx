@@ -26,6 +26,7 @@ import {
 import { InfoRow, InstagramIcon } from "@/components/naidee/detail-parts";
 import { NearbyStations } from "@/components/naidee/nearby-stations";
 import { Button } from "@/components/ui/button";
+import { ReportEventButton } from "@/components/naidee/report-event-button";
 import { AddToTripButton } from "@/components/day-trip/add-to-trip-button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -297,6 +298,7 @@ export function EventDetailContent({
 							</Button>
 						)}
 						<AddToTripButton eventId={event.id} />
+						<ReportEventButton key={`report-${event.id}`} eventId={event.id} />
 					</>
 				)}
 			</div>

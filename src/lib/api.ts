@@ -31,6 +31,14 @@ export function getEvent(id: string): Promise<EventDetail> {
     return apiFetch<EventDetail>(`/api/events/${id}`);
 }
 
+/** Which half of an event a visitor says is wrong. */
+export type ReportTopic = "venue" | "event";
+
+export async function reportEvent(id: string, topic: ReportTopic): Promise<void> {
+    const res = await fetch(`/api/events/${id}/reports`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic }) });
+    if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+}
+
 export function getMapConfig(): Promise<MapConfig> {
     return apiFetch<MapConfig>("/api/map-config");
 }
