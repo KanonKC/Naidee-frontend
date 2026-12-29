@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { adminFetch, ConfigAuditRow, ConfigEntry, ConfigGroup, ConfigList } from "@/lib/admin/api";
+import { adminFetch, ConfigAuditRow, ConfigEntry, ConfigGroup, ConfigList, Summary } from "@/lib/admin/api";
 import { AuditList } from "@/components/admin/config/audit-list";
 import { ConfigRow } from "@/components/admin/config/config-row";
+import { TokenNotice } from "@/components/admin/token-notice";
+import { usePoll } from "@/components/admin/use-poll";
 import { cn } from "@/lib/utils";
 
 type Filter = "all" | "admin" | "secret" | "attention";
@@ -28,7 +30,12 @@ function matchesSearch(entry: ConfigEntry, query: string): boolean {
         .every((word) => text.includes(word));
 }
 
+const loadSummary = () => adminFetch<Summary>("pipeline/summary");
+/** Right after a save the new token is being checked: poll fast until there is an answer. */
+const isChecking = (summary: Summary) => summary.instagram_token?.state === "unknown" && !summary.instagram_token.checked_at;
+
 export default function AdminConfigPage() {
+    const { data: summary, refresh: refreshSummary } = usePoll(loadSummary, isChecking);
     const [list, setList] = useState<ConfigList | null>(null);
     const [audit, setAudit] = useState<ConfigAuditRow[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -36,7 +43,10 @@ export default function AdminConfigPage() {
     const [filter, setFilter] = useState<Filter>("all");
 
     const [version, setVersion] = useState(0);
-    const reload = useCallback(() => setVersion((current) => current + 1), []);
+    const reload = useCallback(() => {
+        setVersion((current) => current + 1);
+        void refreshSummary();
+    }, [refreshSummary]);
 
     useEffect(() => {
         let cancelled = false;
@@ -83,6 +93,7 @@ export default function AdminConfigPage() {
                     ติดต่อ ingestion service ไม่ได้ ({list.ingestion_error}) จึงไม่เห็นค่า Default และค่าที่บันทึกจะมีผลเมื่อ service กลับมาอ่าน config
                 </p>
             ) : null}
+            <TokenNotice token={summary?.instagram_token} />
             {list && !list.encryption_ready ? (
                 <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">CONFIG_ENCRYPTION_KEY ยังไม่ได้ตั้งที่ core-api จึงบันทึกหรือดู secret ไม่ได้</p>
             ) : null}

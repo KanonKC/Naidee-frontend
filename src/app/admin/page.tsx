@@ -9,6 +9,7 @@ import { adminFetch, AdminApiError, PipelineStep, Run, Step, STEP_LABEL, Summary
 import { usePoll } from "@/components/admin/use-poll";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { RunsTable, Counters } from "@/components/admin/runs-table";
+import { TokenNotice } from "@/components/admin/token-notice";
 import { formatDuration, formatRelative, formatTime, ROUTER_LABEL } from "@/components/admin/format";
 
 const LIMIT_HINT: Record<PipelineStep, string> = {
@@ -80,6 +81,7 @@ export default function AdminDashboardPage() {
                     ติดต่อ ingestion service ไม่ได้: {data.summary.ingestion_error}. ประวัติยังดูได้ แต่สั่งรันไม่ได้
                 </p>
             ) : null}
+            <TokenNotice token={data?.summary.instagram_token} />
             {notice ? (
                 <p className={notice.tone === "ok" ? "rounded-md bg-emerald-50 p-3 text-sm text-emerald-800" : "rounded-md bg-red-50 p-3 text-sm text-red-700"}>
                     {notice.text}
@@ -95,6 +97,7 @@ export default function AdminDashboardPage() {
                         latest={step.latest}
                         open={step.open}
                         nextRun={step.next_run}
+                        notReady={step.step === "ingestion" && data?.summary.instagram_token?.state === "unusable"}
                         backlog={
                             step.step === "filter"
                                 ? `${data!.summary.backlog.awaiting_filter} โพสต์รอ filter`
@@ -143,6 +146,7 @@ function StepCard({
     open,
     nextRun,
     backlog,
+    notReady,
     onRun
 }: {
     step: PipelineStep;
@@ -150,6 +154,8 @@ function StepCard({
     open: Run | null;
     nextRun: string | null;
     backlog: string | null;
+    /** The service is up but this step cannot do its work. */
+    notReady: boolean;
     onRun: (limit?: number) => Promise<void>;
 }) {
     const [limit, setLimit] = useState("");
@@ -159,7 +165,10 @@ function StepCard({
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center justify-between">
-                    {STEP_LABEL[step]}
+                    <span className="flex items-center gap-2">
+                        {STEP_LABEL[step]}
+                        {notReady ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">ไม่พร้อมใช้งาน</span> : null}
+                    </span>
                     <RunBadges run={shown} />
                 </CardTitle>
             </CardHeader>
