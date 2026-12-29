@@ -27,6 +27,17 @@ export interface Run {
     counters: Record<string, number>;
 }
 
+/** Whether the ingestion service can use Instagram right now. */
+export interface InstagramTokenStatus {
+    /** unknown: not checked yet, or Instagram could not answer. */
+    state: "ok" | "unusable" | "unknown";
+    reason?: "missing" | "rejected" | "permission";
+    code?: number;
+    message?: string;
+    since: string | null;
+    checked_at: string | null;
+}
+
 export interface Summary {
     steps: { step: PipelineStep; latest: Run | null; open: Run | null; next_run: string | null }[];
     backlog: { awaiting_filter: number; awaiting_processing: number };
@@ -37,6 +48,8 @@ export interface Summary {
     /** Missing from a core-api older than the food map. */
     food?: { latest: Run | null; open: Run | null; sources: string[]; awaiting_posts: number; places_visible: number; places_to_review: number };
     run_all_in_progress: boolean | null;
+    /** Missing or null from a core-api or ingestion service older than the token status. */
+    instagram_token?: InstagramTokenStatus | null;
     ingestion_reachable: boolean;
     ingestion_error: string | null;
 }
