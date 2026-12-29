@@ -54,6 +54,9 @@ export interface Summary {
     ingestion_error: string | null;
 }
 
+/** Right after a save the new token is being checked: poll fast until there is an answer. */
+export const isTokenChecking = (summary: Summary) => summary.instagram_token?.state === "unknown" && !summary.instagram_token.checked_at;
+
 export interface RunLog {
     id: string;
     at: string;
