@@ -5,7 +5,7 @@ import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { adminFetch } from "@/lib/admin/api";
-import { igSourceError, isIgUsername, KIND_LABEL, normalizeIgUsername, type IgSource, type IgSourceKind } from "@/lib/admin/ig-sources";
+import { igSourceError, isIgUsername, KIND_LABEL, normalizeIgUsername, refreshIgProfile, type IgSource, type IgSourceKind } from "@/lib/admin/ig-sources";
 import { IgAvatar } from "@/components/admin/ig-sources/ig-avatar";
 import { formatDateTime, formatRelative } from "@/components/admin/format";
 
@@ -151,7 +151,7 @@ function SourceEditor({ source, onChanged }: { source: IgSource; onChanged: () =
         setBusy(true);
         setMessage(null);
         try {
-            await adminFetch(`ig-sources/${source.id}/refresh-profile`, { method: "POST" });
+            await refreshIgProfile(source.id);
             setMessage({ ok: true, text: "อัปเดตชื่อและรูปแล้ว" });
             onChanged();
         } catch (err) {

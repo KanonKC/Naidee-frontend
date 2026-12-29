@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PlusIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminFetch } from "@/lib/admin/api";
-import { hasProblem, KIND_LABEL, matchesIgSource, type IgSource } from "@/lib/admin/ig-sources";
+import { DEFAULT_REFRESH_BATCH, hasProblem, KIND_LABEL, matchesIgSource, refreshAllIgProfiles, type IgSource, type RefreshProgress } from "@/lib/admin/ig-sources";
 import { formatRelative } from "@/components/admin/format";
 import { IgAvatar } from "@/components/admin/ig-sources/ig-avatar";
 import { IgSourceSheet } from "@/components/admin/ig-sources/ig-source-sheet";
@@ -20,6 +20,7 @@ const FILTERS: { id: string; label: string; test: (source: IgSource) => boolean 
 
 export function IgSourcesView() {
     const [sources, setSources] = useState<IgSource[] | null>(null);
+    const [batchSize, setBatchSize] = useState(DEFAULT_REFRESH_BATCH);
     const [error, setError] = useState<string | null>(null);
     const [query, setQuery] = useState("");
     const [filterId, setFilterId] = useState("all");
@@ -30,10 +31,11 @@ export function IgSourcesView() {
 
     useEffect(() => {
         let cancelled = false;
-        adminFetch<{ data: IgSource[] }>("ig-sources")
+        adminFetch<{ data: IgSource[]; profile_batch_size?: number }>("ig-sources")
             .then((res) => {
                 if (cancelled) return;
                 setSources(res.data);
+                setBatchSize(res.profile_batch_size ?? DEFAULT_REFRESH_BATCH);
                 setError(null);
             })
             .catch((err: Error) => !cancelled && setError(err.message));
@@ -41,6 +43,18 @@ export function IgSourcesView() {
             cancelled = true;
         };
     }, [version]);
+
+    const [refresh, setRefresh] = useState<RefreshProgress | null>(null);
+    const refreshing = useRef<AbortController | null>(null);
+    useEffect(() => () => refreshing.current?.abort(), []);
+
+    function refreshAll() {
+        if (!sources || refresh?.running) return;
+        const controller = new AbortController();
+        refreshing.current = controller;
+        const showSaved = (saved: IgSource) => setSources((current) => current?.map((source) => (source.id === saved.id ? saved : source)) ?? null);
+        void refreshAllIgProfiles(sources, batchSize, showSaved, setRefresh, controller.signal);
+    }
 
     const filter = FILTERS.find((entry) => entry.id === filterId)!;
     const visible = (sources ?? []).filter((source) => filter.test(source) && matchesIgSource(source, query.trim()));
@@ -53,13 +67,21 @@ export function IgSourcesView() {
                     <p className="text-sm text-muted-foreground">บัญชี Instagram ที่ระบบดึงโพสต์มา ดึงเฉพาะบัญชีที่เปิดอยู่ ถ้าดึงไม่สำเร็จติดกันหลายรอบระบบจะปิดบัญชีนั้นให้เอง</p>
                 </div>
                 {sources ? (
-                    <Button size="lg" onClick={() => setSelectedId("new")}>
-                        <PlusIcon /> เพิ่ม source
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button size="lg" variant="outline" disabled={refresh?.running || sources.length === 0} onClick={refreshAll}>
+                            <RefreshCwIcon className={refresh?.running ? "animate-spin" : undefined} />
+                            {refresh?.running ? `กำลังอัปเดต ${refresh.updated + refresh.failed.length}/${refresh.total}` : "อัปเดตชื่อและรูปทุกเพจ"}
+                        </Button>
+                        <Button size="lg" onClick={() => setSelectedId("new")}>
+                            <PlusIcon /> เพิ่ม source
+                        </Button>
+                    </div>
                 ) : null}
             </div>
 
             {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+
+            {refresh ? <RefreshResult progress={refresh} /> : null}
 
             {!sources && !error ? (
                 <div className="space-y-3">
@@ -128,6 +150,35 @@ export function IgSourcesView() {
                     />
                 </>
             ) : null}
+        </div>
+    );
+}
+
+function RefreshResult({ progress }: { progress: RefreshProgress }) {
+    const { batch_size, total, updated, without_picture, failed, stopped, running } = progress;
+    if (running) return <p role="status" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">กำลังดึงชื่อและรูปจาก Instagram ทีละ {batch_size} เพจ อย่าเพิ่งปิดหน้านี้</p>;
+
+    const notTried = total - updated - failed.length;
+    const clean = failed.length === 0 && without_picture.length === 0;
+    return (
+        <div role="status" className={cn("space-y-1 rounded-md p-3 text-sm", clean ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900")}>
+            <p className="font-medium">
+                อัปเดตแล้ว {updated} จาก {total} เพจ
+            </p>
+            {stopped ? (
+                <p>
+                    หยุดก่อนครบ: {stopped}
+                    {notTried > 0 ? ` (ยังไม่ได้ลอง ${notTried} เพจ)` : ""}
+                </p>
+            ) : null}
+            {failed
+                .filter(({ reason }) => reason !== stopped)
+                .map(({ username, reason }) => (
+                    <p key={username}>
+                        @{username}: {reason}
+                    </p>
+                ))}
+            {without_picture.length > 0 ? <p>ได้ชื่อแต่เก็บรูปไม่สำเร็จ: {without_picture.map((username) => `@${username}`).join(", ")}</p> : null}
         </div>
     );
 }
