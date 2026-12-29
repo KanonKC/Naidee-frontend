@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clientAddress } from "@/lib/client-address";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8081";
 
@@ -8,8 +9,7 @@ const API_URL = process.env.API_URL ?? "http://localhost:8081";
  */
 export async function forwardDayTrip(request: NextRequest, path: string): Promise<NextResponse> {
     const headers = new Headers({ "Content-Type": "application/json" });
-    const client =
-        request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const client = clientAddress(request);
     if (client) headers.set("x-forwarded-for", client);
     const editToken = request.headers.get("x-edit-token");
     if (editToken) headers.set("x-edit-token", editToken);

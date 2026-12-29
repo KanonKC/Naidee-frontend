@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogOutIcon } from "lucide-react";
+import { adminFetch } from "@/lib/admin/api";
+import { REPORTS_CHANGED } from "@/lib/admin/reports";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
     { href: "/admin", label: "Dashboard" },
+    { href: "/admin/reports", label: "Reports" },
     { href: "/admin/runs", label: "Run history" },
     { href: "/admin/ig-sources", label: "IG Sources" },
     { href: "/admin/ig-token", label: "IG Token" },
@@ -19,6 +22,7 @@ const LINKS = [
 export function AdminNav() {
     const pathname = usePathname();
     const [email, setEmail] = useState<string | null>(null);
+    const [openReports, setOpenReports] = useState(0);
 
     useEffect(() => {
         if (pathname === "/admin/login") return;
@@ -26,6 +30,18 @@ export function AdminNav() {
             .then((res) => (res.ok ? res.json() : null))
             .then((body) => setEmail(body?.email ?? null))
             .catch(() => setEmail(null));
+    }, [pathname]);
+
+    useEffect(() => {
+        if (pathname === "/admin/login") return;
+        const load = () => {
+            adminFetch<{ open: number }>("event-reports/summary")
+                .then((body) => setOpenReports(body.open))
+                .catch(() => setOpenReports(0));
+        };
+        load();
+        window.addEventListener(REPORTS_CHANGED, load);
+        return () => window.removeEventListener(REPORTS_CHANGED, load);
     }, [pathname]);
 
     if (pathname === "/admin/login") return null;
@@ -46,6 +62,9 @@ export function AdminNav() {
                                 className={cn("rounded-md px-2.5 py-1 text-sm whitespace-nowrap", active ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground")}
                             >
                                 {link.label}
+                                {link.href === "/admin/reports" && openReports > 0 ? (
+                                    <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground tabular-nums">{openReports}</span>
+                                ) : null}
                             </Link>
                         );
                     })}
